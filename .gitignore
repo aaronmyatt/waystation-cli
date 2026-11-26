@@ -22,3 +22,6 @@ backlog/
 # Built / generated
 dist/
 coverage/
+
+# Node
+node_modules/
