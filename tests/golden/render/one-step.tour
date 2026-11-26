@@ -1,0 +1,22 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "One",
+  "steps": [
+    {
+      "title": "CLI dispatch",
+      "description": "The `export` case forwards parsed flags to `exportCommand`. No domain logic lives here.",
+      "file": "src/cli.ts",
+      "line": 124,
+      "selection": {
+        "start": {
+          "line": 116,
+          "character": 1
+        },
+        "end": {
+          "line": 124,
+          "character": 15
+        }
+      }
+    }
+  ]
+}

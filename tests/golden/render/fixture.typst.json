@@ -1,0 +1,449 @@
+{
+  "name": "How way export renders a flow",
+  "description": "From CLI flag to rendered text: the path a flow takes through `way export`.",
+  "descriptionSpans": [
+    {
+      "t": "text",
+      "v": "From CLI flag to rendered text: the path a flow takes through "
+    },
+    {
+      "t": "code",
+      "v": "way export"
+    },
+    {
+      "t": "text",
+      "v": "."
+    }
+  ],
+  "repo": "aaronmyatt/waystation-cli",
+  "branch": "main",
+  "commit": "68a2e62b7694de882c747af1372af71f675364e9",
+  "updatedAt": "2026-11-23 13:43:51",
+  "files": [
+    "src/cli.ts",
+    "src/commands/export.ts",
+    "src/pipelines/exportMarkdown.ts",
+    "src/pipelines/buildFlowAggregate.ts",
+    "src/flows/markdown.ts",
+    "src/flows/renderTerminal.ts"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "body": "The `export` case forwards parsed flags to `exportCommand`. No domain logic lives here.",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "The "
+            },
+            {
+              "t": "code",
+              "v": "export"
+            },
+            {
+              "t": "text",
+              "v": " case forwards parsed flags to "
+            },
+            {
+              "t": "code",
+              "v": "exportCommand"
+            },
+            {
+              "t": "text",
+              "v": ". No domain logic lives here."
+            }
+          ]
+        }
+      ],
+      "title": "CLI dispatch",
+      "file": "src/cli.ts",
+      "line": 116,
+      "endLine": 124,
+      "ref": "src/cli.ts:116-124",
+      "url": "https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/cli.ts#L116-L124",
+      "lang": "typescript",
+      "lines": [
+        "      case 'export':",
+        "        await exportCommand(rest[0], {",
+        "          ...common,",
+        "          out: args.out,",
+        "          frontmatter: args.frontmatter,",
+        "          exportLinks: args['export-links'],",
+        "          pretty: args.pretty,",
+        "        });",
+        "        break;"
+      ],
+      "startLine": 116,
+      "hitIndex": -1
+    },
+    {
+      "n": 2,
+      "body": "Thin command, fat pipeline. The command only resolves the flow id and picks **render options**.",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Thin command, fat pipeline. The command only resolves the flow id and picks "
+            },
+            {
+              "t": "strong",
+              "v": "render options"
+            },
+            {
+              "t": "text",
+              "v": "."
+            }
+          ]
+        }
+      ],
+      "title": "Command delegates to the pipeline",
+      "file": "src/commands/export.ts",
+      "line": 39,
+      "endLine": null,
+      "ref": "src/commands/export.ts:39",
+      "url": "https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/commands/export.ts#L39",
+      "lang": "typescript",
+      "lines": [
+        "  // that `way show` uses, so `way export \"TASK-161\"` works identically.",
+        "  flowId = await resolveFlowId(flowId);",
+        "",
+        "  const { markdown } = await exportMarkdown.process({",
+        "    flowId,",
+        "    frontmatter: opts.frontmatter ?? false,",
+        "    render: {"
+      ],
+      "startLine": 36,
+      "hitIndex": 3
+    },
+    {
+      "n": 3,
+      "body": "Each stage takes the context and returns it enriched:\n\n- `loadAggregate` reads the flow from SQLite\n- `renderMarkdownBody` turns it into text\n- `maybeApplyFrontmatter` prepends the JSON blob",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Each stage takes the context and returns it enriched:"
+            }
+          ]
+        },
+        {
+          "t": "ul",
+          "items": [
+            [
+              {
+                "t": "code",
+                "v": "loadAggregate"
+              },
+              {
+                "t": "text",
+                "v": " reads the flow from SQLite"
+              }
+            ],
+            [
+              {
+                "t": "code",
+                "v": "renderMarkdownBody"
+              },
+              {
+                "t": "text",
+                "v": " turns it into text"
+              }
+            ],
+            [
+              {
+                "t": "code",
+                "v": "maybeApplyFrontmatter"
+              },
+              {
+                "t": "text",
+                "v": " prepends the JSON blob"
+              }
+            ]
+          ]
+        }
+      ],
+      "title": "Three composable stages",
+      "file": "src/pipelines/exportMarkdown.ts",
+      "line": 46,
+      "endLine": 49,
+      "ref": "src/pipelines/exportMarkdown.ts:46-49",
+      "url": "https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/pipelines/exportMarkdown.ts#L46-L49",
+      "lang": "typescript",
+      "lines": [
+        "export const exportMarkdown: Pipeline<ExportCtx> = new Pipeline<ExportCtx>()",
+        "  .pipe(loadAggregate)",
+        "  .pipe(renderMarkdownBody)",
+        "  .pipe(maybeApplyFrontmatter);"
+      ],
+      "startLine": 46,
+      "hitIndex": -1
+    },
+    {
+      "n": 4,
+      "body": "The canonical query. Steps come back ordered by `order_index`, with match and note data nested as JSON.",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "The canonical query. Steps come back ordered by "
+            },
+            {
+              "t": "code",
+              "v": "order_index"
+            },
+            {
+              "t": "text",
+              "v": ", with match and note data nested as JSON."
+            }
+          ]
+        }
+      ],
+      "title": "One row per step",
+      "file": "src/pipelines/buildFlowAggregate.ts",
+      "line": 100,
+      "endLine": null,
+      "ref": "src/pipelines/buildFlowAggregate.ts:100",
+      "url": "https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/pipelines/buildFlowAggregate.ts#L100",
+      "lang": "typescript",
+      "lines": [
+        "     LEFT JOIN matches m ON m.id = fm.matches_id",
+        "     LEFT JOIN step_contents sc ON sc.id = fm.content_id",
+        "     WHERE fm.flows_id = ? AND fm.archived = 0",
+        "     ORDER BY fm.order_index ASC`,",
+        "    [ctx.flowId],",
+        "  );",
+        "  return { ...ctx, rawMatches: rows };"
+      ],
+      "startLine": 97,
+      "hitIndex": 3
+    },
+    {
+      "n": 5,
+      "body": "Nested JSON blobs are parsed, then appended through a JSON pointer. This object is the *format-neutral* input every renderer reads.",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Nested JSON blobs are parsed, then appended through a JSON pointer. This object is the "
+            },
+            {
+              "t": "em",
+              "v": "format-neutral"
+            },
+            {
+              "t": "text",
+              "v": " input every renderer reads."
+            }
+          ]
+        }
+      ],
+      "title": "Rows become a FlowAggregate",
+      "file": "src/pipelines/buildFlowAggregate.ts",
+      "line": 126,
+      "endLine": 141,
+      "ref": "src/pipelines/buildFlowAggregate.ts:126-141",
+      "url": "https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/pipelines/buildFlowAggregate.ts#L126-L141",
+      "lang": "typescript",
+      "lines": [
+        "  for (const row of ctx.rawMatches ?? []) {",
+        "    const match = row.match ? JSON.parse(row.match) : undefined;",
+        "    const step_content = row.step_content ? JSON.parse(row.step_content) : undefined;",
+        "    const state: FlowMatchState = {",
+        "      flow_match_id: row.flow_match_id,",
+        "      flows_id: row.flows_id,",
+        "      matches_id: row.matches_id ?? undefined,",
+        "      order_index: row.order_index,",
+        "      content_kind: row.content_kind,",
+        "      content_id: row.content_id,",
+        "      updated_at: row.flow_match_updated_at,",
+        "      match,",
+        "      step_content,",
+        "    };",
+        "    jp.set(aggregate, P.appendMatch, state);",
+        "  }"
+      ],
+      "startLine": 126,
+      "hitIndex": -1
+    },
+    {
+      "n": 6,
+      "body": "Aggregate in, string out. A new format is a sibling of this function. See the [CommonMark spec](https://commonmark.org/) for the output target.",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Aggregate in, string out. A new format is a sibling of this function. See the "
+            },
+            {
+              "t": "link",
+              "v": "CommonMark spec",
+              "href": "https://commonmark.org/"
+            },
+            {
+              "t": "text",
+              "v": " for the output target."
+            }
+          ]
+        }
+      ],
+      "title": "The renderer is a pure function",
+      "file": "src/flows/markdown.ts",
+      "line": 75,
+      "endLine": null,
+      "ref": "src/flows/markdown.ts:75",
+      "url": "https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/flows/markdown.ts#L75",
+      "lang": "typescript",
+      "lines": [
+        " * Render the flow aggregate body as Markdown. Does *not* include",
+        " * frontmatter — call {@linkcode addFrontmatter} separately if you want it.",
+        " */",
+        "export function generateFlowMarkdown(",
+        "  aggregate: FlowAggregate,",
+        "  opts: RenderOptions = {},",
+        "): string {"
+      ],
+      "startLine": 72,
+      "hitIndex": 3
+    },
+    {
+      "n": 7,
+      "body": "Line numbers are baked into the text here, so the fence language hint is all a viewer gets for colour.",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Line numbers are baked into the text here, so the fence language hint is all a viewer gets for colour."
+            }
+          ]
+        }
+      ],
+      "title": "Code context becomes a fenced block",
+      "file": "src/flows/markdown.ts",
+      "line": 145,
+      "endLine": 152,
+      "ref": "src/flows/markdown.ts:145-152",
+      "url": "https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/flows/markdown.ts#L145-L152",
+      "lang": "typescript",
+      "lines": [
+        "        const lang = (grepMeta as { language?: string }).language || 'text';",
+        "        md += '\\n```' + lang + '\\n';",
+        "        ctxLines.forEach((ln: string, idx: number) => {",
+        "          const ln_no = startLine + idx;",
+        "          const safeLine = String(ln || '').replace(/\\r?\\n$/, '');",
+        "          md += `   ${ln_no}: ${safeLine}\\n`;",
+        "        });",
+        "        md += '```\\n';"
+      ],
+      "startLine": 145,
+      "hitIndex": -1
+    },
+    {
+      "n": 8,
+      "body": "With `--pretty`, markdown goes through the glow / bat / marked-terminal fallback chain.",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "With "
+            },
+            {
+              "t": "code",
+              "v": "--pretty"
+            },
+            {
+              "t": "text",
+              "v": ", markdown goes through the glow / bat / marked-terminal fallback chain."
+            }
+          ]
+        }
+      ],
+      "title": "Terminal pretty-print",
+      "file": "src/flows/renderTerminal.ts",
+      "line": 43,
+      "endLine": null,
+      "ref": "src/flows/renderTerminal.ts:43",
+      "url": "https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/flows/renderTerminal.ts#L43",
+      "lang": "typescript",
+      "lines": [
+        " *",
+        " * Returns which renderer ended up being used; the caller usually ignores it.",
+        " */",
+        "export async function prettyPrintMarkdown(",
+        "  md: string,",
+        "  config: RenderConfig = {},",
+        "): Promise<RenderOutcome> {"
+      ],
+      "startLine": 40,
+      "hitIndex": 3
+    },
+    {
+      "n": 9,
+      "body": "A note-only step: no file behind it.\n\n1. Add a sibling renderer next to `generateFlowMarkdown`\n2. Pick it in the render stage\n3. Leave the aggregate query alone",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "A note-only step: no file behind it."
+            }
+          ]
+        },
+        {
+          "t": "ol",
+          "items": [
+            [
+              {
+                "t": "text",
+                "v": "Add a sibling renderer next to "
+              },
+              {
+                "t": "code",
+                "v": "generateFlowMarkdown"
+              }
+            ],
+            [
+              {
+                "t": "text",
+                "v": "Pick it in the render stage"
+              }
+            ],
+            [
+              {
+                "t": "text",
+                "v": "Leave the aggregate query alone"
+              }
+            ]
+          ]
+        }
+      ],
+      "title": "Where a new format plugs in",
+      "file": null,
+      "line": null,
+      "endLine": null,
+      "ref": null,
+      "url": null,
+      "lang": "text",
+      "lines": [],
+      "startLine": 1,
+      "hitIndex": -1
+    }
+  ]
+}

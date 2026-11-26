@@ -33,8 +33,9 @@
 # The flow arrives ready to render, from `way export <flowId> --json`
 # (see _flow.coffee). Nothing here reshapes data: this file is the template.
 #
-# A port of ../marp.ts. tests/render_coffee.test.ts checks that both produce
-# the same bytes, so a change to one needs the same change in the other.
+# Ported from the TypeScript renderer this replaced. What that one printed is
+# kept in tests/golden/render/, and tests/render.test.coffee holds this file
+# to it byte for byte.
 #
 # References:
 #   • Marpit markdown (slide rulers):        https://marpit.marp.app/markdown

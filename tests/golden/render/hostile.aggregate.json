@@ -1,0 +1,19 @@
+{
+  "flow": {
+    "name": "<script>alert(1)</script> \"q\""
+  },
+  "matches": [
+    {
+      "step_content": {
+        "title": "say \"hi\" <b> # & `x`",
+        "body": "[bad](javascript:alert(1)) <img src=x>"
+      },
+      "match": {
+        "file_path": "/w/a.ts",
+        "repo_relative_file_path": "a.ts",
+        "line_no": 1,
+        "line": "const a = \"</code><script>\";"
+      }
+    }
+  ]
+}

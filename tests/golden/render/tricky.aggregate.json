@@ -1,0 +1,259 @@
+{
+  "flow": {
+    "name": "  Tricky <b> \"flow\" \\ </style> --> name  ",
+    "description": "With `code`, **bold**, *em*, a [link](https://example.com) and <i>.",
+    "git_repo_root": "/not/a/slug",
+    "git_branch": "feature/x",
+    "updated_at": "2026-01-02 03:04:05"
+  },
+  "matches": [
+    {
+      "step_content": {
+        "title": "C family: comments, strings, calls, types",
+        "body": "Short."
+      },
+      "match": {
+        "file_path": "/w/src/a.ts",
+        "repo_relative_file_path": "src/a.ts",
+        "file_name": "a.ts",
+        "line_no": 13,
+        "line": "export async function load(id: string): Promise<Flow> {",
+        "grep_meta": "{\"context_lines\":[\"/** JSDoc opener\",\" * body line\",\" */\",\"export async function load(id: string): Promise<Flow> {\",\"  const s = 'it\\\\'s' + \\\"q\\\\\\\"q\\\" + `t${id}`; /* open\",\"  still comment */ return new Map<string, Flow>().get(id) ?? 42_000.5;\",\"}\"],\"context_start_line\":10,\"matched_index_in_context\":3,\"language\":\"typescript\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "abc1234def5678",
+        "git_branch": "main"
+      }
+    },
+    {
+      "step_content": {
+        "title": "Python",
+        "body": ""
+      },
+      "match": {
+        "file_path": "/w/tools/x.py",
+        "repo_relative_file_path": "tools/x.py",
+        "file_name": "x.py",
+        "line_no": 8,
+        "line": "    return None  # done",
+        "grep_meta": {
+          "context_lines": [
+            "def f(x):\r\n",
+            "    return None  # done",
+            "    s = 'a'"
+          ],
+          "language": "python"
+        },
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "abc1234def5678",
+        "git_branch": "main"
+      }
+    },
+    {
+      "step_content": {
+        "title": "SQL is case-blind",
+        "body": null
+      },
+      "match": {
+        "file_path": "/w/db/q.sql",
+        "repo_relative_file_path": "db/q.sql",
+        "file_name": "q.sql",
+        "line_no": 1,
+        "line": "SELECT a, count(*) FROM t -- why",
+        "grep_meta": "{\"context_lines\":[\"SELECT a, count(*) FROM t -- why\",\"WHERE b = 'x' LIMIT 10\"],\"context_start_line\":1,\"matched_index_in_context\":0,\"language\":\"sql\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "abc1234def5678",
+        "git_branch": "main"
+      }
+    },
+    {
+      "match": {
+        "file_path": "/w/conf/app.yaml",
+        "repo_relative_file_path": "conf/app.yaml",
+        "file_name": "app.yaml",
+        "line_no": 4,
+        "line": "n: 12",
+        "grep_meta": "{\"context_lines\":[\"key: true # note\",\"n: 12\"],\"context_start_line\":3,\"matched_index_in_context\":1,\"language\":\"yaml\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "abc1234def5678",
+        "git_branch": "main"
+      }
+    },
+    {
+      "match": {
+        "file_path": "/w/bin/run",
+        "repo_relative_file_path": "bin/run",
+        "file_name": "run",
+        "line_no": 1,
+        "line": "if [ -f \"$1\" ]; then echo hi; fi # ok",
+        "grep_meta": "{\"context_lines\":[\"if [ -f \\\"$1\\\" ]; then echo hi; fi # ok\"],\"context_start_line\":1,\"matched_index_in_context\":0,\"language\":\"bash\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "abc1234def5678",
+        "git_branch": "main"
+      }
+    },
+    {
+      "match": {
+        "file_path": "/w/lib/x.rb",
+        "repo_relative_file_path": "lib/x.rb",
+        "file_name": "x.rb",
+        "line_no": 1,
+        "line": "def go; nil unless Thing.new(1); end # ok",
+        "grep_meta": "{\"context_lines\":[\"def go; nil unless Thing.new(1); end # ok\"],\"context_start_line\":1,\"matched_index_in_context\":0,\"language\":\"ruby\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "abc1234def5678",
+        "git_branch": "main"
+      }
+    },
+    {
+      "step_content": {
+        "title": "Legacy context shape",
+        "body": "Old rows."
+      },
+      "match": {
+        "file_path": "/w/old.go",
+        "line_no": 20,
+        "line": "x := 1",
+        "grep_meta": "{\"before\":\"a\\nb\\n\",\"match\":\"x := 1\",\"after\":\"c\",\"language\":\"go\"}",
+        "git_repo_root": "acme/demo",
+        "git_branch": "main"
+      }
+    },
+    {
+      "step_content": {
+        "title": "Broken grep_meta falls back to the line",
+        "body": ""
+      },
+      "match": {
+        "repo_relative_file_path": "src/b.ts",
+        "line_no": 5,
+        "line": "one\ntwo",
+        "grep_meta": "{not json"
+      }
+    },
+    {
+      "step_content": {
+        "title": "No context at all",
+        "body": ""
+      },
+      "match": {
+        "repo_relative_file_path": "src/c.unknownlang",
+        "line_no": 0
+      }
+    },
+    {
+      "step_content": {
+        "title": "Focal index out of range",
+        "body": ""
+      },
+      "match": {
+        "file_path": "/w/src/d.ts",
+        "repo_relative_file_path": "src/d.ts",
+        "file_name": "d.ts",
+        "line_no": 1,
+        "line": "a",
+        "grep_meta": "{\"context_lines\":[\"a\",\"b\"],\"context_start_line\":1,\"matched_index_in_context\":9,\"language\":\"typescript\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "abc1234def5678",
+        "git_branch": "main"
+      }
+    },
+    {
+      "step_content": {
+        "title": "Every note construct <b> [x] `c<d>`",
+        "body": "Para one **bold** *em* `code<x>` [ok](https://a.example/x?y=1&z=2) [bad](javascript:alert(1))\ncontinues here snake_case_name.\n\n- item one\n* item `two`\n\n1. first\n2) second\n\n---\n\n```sh\necho \"<b>\" && echo ```\n```\n\nAfter <!-- _class: x --> and <style>p{}</style>."
+      }
+    },
+    {
+      "step_content": {
+        "title": "Range capture, longer than a slide",
+        "body": "A range."
+      },
+      "match": {
+        "file_path": "/w/src/e.ts",
+        "repo_relative_file_path": "src/e.ts",
+        "file_name": "e.ts",
+        "line_no": 100,
+        "line": "const v0 = call(0); // line 0\nconst v1 = call(1); // line 1\nconst v2 = call(2); // line 2\nconst v3 = call(3); // line 3\nconst v4 = call(4); // line 4\nconst v5 = call(5); // line 5\nconst v6 = call(6); // line 6\nconst v7 = call(7); // line 7\nconst v8 = call(8); // line 8\nconst v9 = call(9); // line 9\nconst v10 = call(10); // line 10\nconst v11 = call(11); // line 11\nconst v12 = call(12); // line 12\nconst v13 = call(13); // line 13\nconst v14 = call(14); // line 14\nconst v15 = call(15); // line 15\nconst v16 = call(16); // line 16\nconst v17 = call(17); // line 17\nconst v18 = call(18); // line 18\nconst v19 = call(19); // line 19\nconst v20 = call(20); // line 20\nconst v21 = call(21); // line 21\nconst v22 = call(22); // line 22\nconst v23 = call(23); // line 23\nconst v24 = call(24); // line 24\nconst v25 = call(25); // line 25\nconst v26 = call(26); // line 26\nconst v27 = call(27); // line 27\nconst v28 = call(28); // line 28\nconst v29 = call(29); // line 29\nconst v30 = call(30); // line 30\nconst v31 = call(31); // line 31\nconst v32 = call(32); // line 32\nconst v33 = call(33); // line 33\nconst v34 = call(34); // line 34\nconst v35 = call(35); // line 35\nconst v36 = call(36); // line 36\nconst v37 = call(37); // line 37\nconst v38 = call(38); // line 38\nconst v39 = call(39); // line 39",
+        "grep_meta": "{\"context_lines\":[\"const v0 = call(0); // line 0\",\"const v1 = call(1); // line 1\",\"const v2 = call(2); // line 2\",\"const v3 = call(3); // line 3\",\"const v4 = call(4); // line 4\",\"const v5 = call(5); // line 5\",\"const v6 = call(6); // line 6\",\"const v7 = call(7); // line 7\",\"const v8 = call(8); // line 8\",\"const v9 = call(9); // line 9\",\"const v10 = call(10); // line 10\",\"const v11 = call(11); // line 11\",\"const v12 = call(12); // line 12\",\"const v13 = call(13); // line 13\",\"const v14 = call(14); // line 14\",\"const v15 = call(15); // line 15\",\"const v16 = call(16); // line 16\",\"const v17 = call(17); // line 17\",\"const v18 = call(18); // line 18\",\"const v19 = call(19); // line 19\",\"const v20 = call(20); // line 20\",\"const v21 = call(21); // line 21\",\"const v22 = call(22); // line 22\",\"const v23 = call(23); // line 23\",\"const v24 = call(24); // line 24\",\"const v25 = call(25); // line 25\",\"const v26 = call(26); // line 26\",\"const v27 = call(27); // line 27\",\"const v28 = call(28); // line 28\",\"const v29 = call(29); // line 29\",\"const v30 = call(30); // line 30\",\"const v31 = call(31); // line 31\",\"const v32 = call(32); // line 32\",\"const v33 = call(33); // line 33\",\"const v34 = call(34); // line 34\",\"const v35 = call(35); // line 35\",\"const v36 = call(36); // line 36\",\"const v37 = call(37); // line 37\",\"const v38 = call(38); // line 38\",\"const v39 = call(39); // line 39\"],\"context_start_line\":100,\"matched_index_in_context\":0,\"language\":\"typescript\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "abc1234def5678",
+        "git_branch": "main"
+      }
+    },
+    {
+      "step_content": {
+        "title": "Trimmed around the focal line",
+        "body": "Trim."
+      },
+      "match": {
+        "file_path": "/w/src/e.ts",
+        "repo_relative_file_path": "src/e.ts",
+        "file_name": "e.ts",
+        "line_no": 231,
+        "line": "const v31 = call(31); // line 31",
+        "grep_meta": "{\"context_lines\":[\"const v0 = call(0); // line 0\",\"const v1 = call(1); // line 1\",\"const v2 = call(2); // line 2\",\"const v3 = call(3); // line 3\",\"const v4 = call(4); // line 4\",\"const v5 = call(5); // line 5\",\"const v6 = call(6); // line 6\",\"const v7 = call(7); // line 7\",\"const v8 = call(8); // line 8\",\"const v9 = call(9); // line 9\",\"const v10 = call(10); // line 10\",\"const v11 = call(11); // line 11\",\"const v12 = call(12); // line 12\",\"const v13 = call(13); // line 13\",\"const v14 = call(14); // line 14\",\"const v15 = call(15); // line 15\",\"const v16 = call(16); // line 16\",\"const v17 = call(17); // line 17\",\"const v18 = call(18); // line 18\",\"const v19 = call(19); // line 19\",\"const v20 = call(20); // line 20\",\"const v21 = call(21); // line 21\",\"const v22 = call(22); // line 22\",\"const v23 = call(23); // line 23\",\"const v24 = call(24); // line 24\",\"const v25 = call(25); // line 25\",\"const v26 = call(26); // line 26\",\"const v27 = call(27); // line 27\",\"const v28 = call(28); // line 28\",\"const v29 = call(29); // line 29\",\"const v30 = call(30); // line 30\",\"const v31 = call(31); // line 31\",\"const v32 = call(32); // line 32\",\"const v33 = call(33); // line 33\",\"const v34 = call(34); // line 34\",\"const v35 = call(35); // line 35\",\"const v36 = call(36); // line 36\",\"const v37 = call(37); // line 37\",\"const v38 = call(38); // line 38\",\"const v39 = call(39); // line 39\"],\"context_start_line\":200,\"matched_index_in_context\":31,\"language\":\"typescript\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "abc1234def5678",
+        "git_branch": "main"
+      }
+    },
+    {
+      "step_content": {
+        "title": "A note too long to share a slide with its code",
+        "body": "Line 0 word word word word word word word word word word word word word word \n\nLine 1 word word word word word word word word word word word word word word \n\nLine 2 word word word word word word word word word word word word word word \n\nLine 3 word word word word word word word word word word word word word word \n\nLine 4 word word word word word word word word word word word word word word \n\nLine 5 word word word word word word word word word word word word word word \n\nLine 6 word word word word word word word word word word word word word word \n\nLine 7 word word word word word word word word word word word word word word \n\nLine 8 word word word word word word word word word word word word word word \n\nLine 9 word word word word word word word word word word word word word word \n\nLine 10 word word word word word word word word word word word word word word \n\nLine 11 word word word word word word word word word word word word word word \n\nLine 12 word word word word word word word word word word word word word word \n\nLine 13 word word word word word word word word word word word word word word \n\nLine 14 word word word word word word word word word word word word word word \n\nLine 15 word word word word word word word word word word word word word word "
+      },
+      "match": {
+        "file_path": "/w/src/f.ts",
+        "repo_relative_file_path": "src/f.ts",
+        "file_name": "f.ts",
+        "line_no": 5,
+        "line": "const v4 = call(4); // line 4",
+        "grep_meta": "{\"context_lines\":[\"const v0 = call(0); // line 0\",\"const v1 = call(1); // line 1\",\"const v2 = call(2); // line 2\",\"const v3 = call(3); // line 3\",\"const v4 = call(4); // line 4\",\"const v5 = call(5); // line 5\",\"const v6 = call(6); // line 6\",\"const v7 = call(7); // line 7\",\"const v8 = call(8); // line 8\",\"const v9 = call(9); // line 9\",\"const v10 = call(10); // line 10\",\"const v11 = call(11); // line 11\"],\"context_start_line\":1,\"matched_index_in_context\":4,\"language\":\"typescript\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "abc1234def5678",
+        "git_branch": "main"
+      }
+    },
+    {
+      "step_content": {
+        "title": "Code that contains a fence",
+        "body": ""
+      },
+      "match": {
+        "file_path": "/w/src/g.ts",
+        "repo_relative_file_path": "src/g.ts",
+        "file_name": "g.ts",
+        "line_no": 1,
+        "line": "md += '```' + lang;",
+        "grep_meta": "{\"context_lines\":[\"md += '```' + lang;\",\"md += '````';\"],\"context_start_line\":1,\"matched_index_in_context\":0,\"language\":\"typescript\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "abc1234def5678",
+        "git_branch": "main"
+      }
+    },
+    {
+      "step_content": {
+        "title": "Filler 0",
+        "body": "Note."
+      }
+    },
+    {
+      "step_content": {
+        "title": "Filler 1",
+        "body": "Note."
+      }
+    },
+    {
+      "step_content": {
+        "title": "Filler 2",
+        "body": "Note."
+      }
+    },
+    {
+      "step_content": {
+        "title": "Filler 3",
+        "body": "Note."
+      }
+    }
+  ]
+}

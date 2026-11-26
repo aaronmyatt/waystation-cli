@@ -729,6 +729,39 @@ storeFlowName = (db, id, name) ->
   db.run "UPDATE flows SET name = ?, updated_at = datetime('now') WHERE id = ?", [name, id]
   return
 
+# Feature: Render a flow to other formats
+#
+# Done by separate programs, the scripts in scripts/render/coffee/. They are
+# not `way` commands and never load this file or open the database: each
+# one runs `way export <flow> --json` and lays out the view that prints
+# (`toFlowView`, under Export a flow). The work of this story that is in
+# this file is that view.
+
+# Rule: Every renderer reads the exported view
+#
+# scripts/render/coffee/_flow.coffee: `readArgs` reads a script's command
+# line, `loadFlow` fetches the view from `way` (or from stdin, for `-`) and
+# refuses anything that is not the view, and `emit` writes the result.
+# scripts/render/coffee/render.coffee runs one format or all of them.
+
+# Rule: HTML is one self-contained page
+#
+# scripts/render/coffee/html.coffee, `renderHtml`.
+
+# Rule: Marp is one slide per step
+#
+# scripts/render/coffee/marp.coffee, `renderMarp`.
+
+# Rule: Typst sets a PDF
+#
+# scripts/render/coffee/typst.coffee, `compilePdf`, with the templates in
+# scripts/render/templates/.
+
+# Rule: Mermaid and CodeTour are plain text
+#
+# scripts/render/coffee/mermaid.coffee, `renderMermaid`, and
+# scripts/render/coffee/codetour.coffee, `renderCodeTour`.
+
 # Feature: Set up the database
 #
 # `way init` makes the folder and the file, lays down the tables, and brings

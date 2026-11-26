@@ -1,0 +1,817 @@
+{
+  "name": "Tricky <b> \"flow\" \\ </style> --> name",
+  "description": "With `code`, **bold**, *em*, a [link](https://example.com) and <i>.",
+  "descriptionSpans": [
+    {
+      "t": "text",
+      "v": "With "
+    },
+    {
+      "t": "code",
+      "v": "code"
+    },
+    {
+      "t": "text",
+      "v": ", "
+    },
+    {
+      "t": "strong",
+      "v": "bold"
+    },
+    {
+      "t": "text",
+      "v": ", "
+    },
+    {
+      "t": "em",
+      "v": "em"
+    },
+    {
+      "t": "text",
+      "v": ", a "
+    },
+    {
+      "t": "link",
+      "v": "link",
+      "href": "https://example.com"
+    },
+    {
+      "t": "text",
+      "v": " and <i>."
+    }
+  ],
+  "repo": "/not/a/slug",
+  "branch": "feature/x",
+  "commit": null,
+  "updatedAt": "2026-01-02 03:04:05",
+  "files": [
+    "src/a.ts",
+    "tools/x.py",
+    "db/q.sql",
+    "conf/app.yaml",
+    "bin/run",
+    "lib/x.rb",
+    "/w/old.go",
+    "src/b.ts",
+    "src/c.unknownlang",
+    "src/d.ts",
+    "src/e.ts",
+    "src/f.ts",
+    "src/g.ts"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "body": "Short.",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Short."
+            }
+          ]
+        }
+      ],
+      "title": "C family: comments, strings, calls, types",
+      "file": "src/a.ts",
+      "line": 13,
+      "endLine": null,
+      "ref": "src/a.ts:13",
+      "url": "https://github.com/acme/demo/blob/abc1234def5678/src/a.ts#L13",
+      "lang": "typescript",
+      "lines": [
+        "/** JSDoc opener",
+        " * body line",
+        " */",
+        "export async function load(id: string): Promise<Flow> {",
+        "  const s = 'it\\'s' + \"q\\\"q\" + `t${id}`; /* open",
+        "  still comment */ return new Map<string, Flow>().get(id) ?? 42_000.5;",
+        "}"
+      ],
+      "startLine": 10,
+      "hitIndex": 3
+    },
+    {
+      "n": 2,
+      "body": "",
+      "blocks": [],
+      "title": "Python",
+      "file": "tools/x.py",
+      "line": 8,
+      "endLine": null,
+      "ref": "tools/x.py:8",
+      "url": "https://github.com/acme/demo/blob/abc1234def5678/tools/x.py#L8",
+      "lang": "python",
+      "lines": [
+        "def f(x):",
+        "    return None  # done",
+        "    s = 'a'"
+      ],
+      "startLine": 7,
+      "hitIndex": 1
+    },
+    {
+      "n": 3,
+      "body": "",
+      "blocks": [],
+      "title": "SQL is case-blind",
+      "file": "db/q.sql",
+      "line": 1,
+      "endLine": null,
+      "ref": "db/q.sql:1",
+      "url": "https://github.com/acme/demo/blob/abc1234def5678/db/q.sql#L1",
+      "lang": "sql",
+      "lines": [
+        "SELECT a, count(*) FROM t -- why",
+        "WHERE b = 'x' LIMIT 10"
+      ],
+      "startLine": 1,
+      "hitIndex": 0
+    },
+    {
+      "n": 4,
+      "body": "",
+      "blocks": [],
+      "title": "app.yaml:4",
+      "file": "conf/app.yaml",
+      "line": 4,
+      "endLine": null,
+      "ref": "conf/app.yaml:4",
+      "url": "https://github.com/acme/demo/blob/abc1234def5678/conf/app.yaml#L4",
+      "lang": "yaml",
+      "lines": [
+        "key: true # note",
+        "n: 12"
+      ],
+      "startLine": 3,
+      "hitIndex": 1
+    },
+    {
+      "n": 5,
+      "body": "",
+      "blocks": [],
+      "title": "run:1",
+      "file": "bin/run",
+      "line": 1,
+      "endLine": null,
+      "ref": "bin/run:1",
+      "url": "https://github.com/acme/demo/blob/abc1234def5678/bin/run#L1",
+      "lang": "bash",
+      "lines": [
+        "if [ -f \"$1\" ]; then echo hi; fi # ok"
+      ],
+      "startLine": 1,
+      "hitIndex": 0
+    },
+    {
+      "n": 6,
+      "body": "",
+      "blocks": [],
+      "title": "x.rb:1",
+      "file": "lib/x.rb",
+      "line": 1,
+      "endLine": null,
+      "ref": "lib/x.rb:1",
+      "url": "https://github.com/acme/demo/blob/abc1234def5678/lib/x.rb#L1",
+      "lang": "ruby",
+      "lines": [
+        "def go; nil unless Thing.new(1); end # ok"
+      ],
+      "startLine": 1,
+      "hitIndex": 0
+    },
+    {
+      "n": 7,
+      "body": "Old rows.",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Old rows."
+            }
+          ]
+        }
+      ],
+      "title": "Legacy context shape",
+      "file": "/w/old.go",
+      "line": 20,
+      "endLine": null,
+      "ref": "/w/old.go:20",
+      "url": null,
+      "lang": "go",
+      "lines": [
+        "a",
+        "b",
+        "x := 1",
+        "c"
+      ],
+      "startLine": 18,
+      "hitIndex": 2
+    },
+    {
+      "n": 8,
+      "body": "",
+      "blocks": [],
+      "title": "Broken grep_meta falls back to the line",
+      "file": "src/b.ts",
+      "line": 5,
+      "endLine": 6,
+      "ref": "src/b.ts:5-6",
+      "url": null,
+      "lang": "text",
+      "lines": [
+        "one",
+        "two"
+      ],
+      "startLine": 5,
+      "hitIndex": -1
+    },
+    {
+      "n": 9,
+      "body": "",
+      "blocks": [],
+      "title": "No context at all",
+      "file": "src/c.unknownlang",
+      "line": 1,
+      "endLine": null,
+      "ref": "src/c.unknownlang:1",
+      "url": null,
+      "lang": "text",
+      "lines": [],
+      "startLine": 1,
+      "hitIndex": -1
+    },
+    {
+      "n": 10,
+      "body": "",
+      "blocks": [],
+      "title": "Focal index out of range",
+      "file": "src/d.ts",
+      "line": 1,
+      "endLine": null,
+      "ref": "src/d.ts:1",
+      "url": "https://github.com/acme/demo/blob/abc1234def5678/src/d.ts#L1",
+      "lang": "typescript",
+      "lines": [
+        "a",
+        "b"
+      ],
+      "startLine": 1,
+      "hitIndex": -1
+    },
+    {
+      "n": 11,
+      "body": "Para one **bold** *em* `code<x>` [ok](https://a.example/x?y=1&z=2) [bad](javascript:alert(1))\ncontinues here snake_case_name.\n\n- item one\n* item `two`\n\n1. first\n2) second\n\n---\n\n```sh\necho \"<b>\" && echo ```\n```\n\nAfter <!-- _class: x --> and <style>p{}</style>.",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Para one "
+            },
+            {
+              "t": "strong",
+              "v": "bold"
+            },
+            {
+              "t": "text",
+              "v": " "
+            },
+            {
+              "t": "em",
+              "v": "em"
+            },
+            {
+              "t": "text",
+              "v": " "
+            },
+            {
+              "t": "code",
+              "v": "code<x>"
+            },
+            {
+              "t": "text",
+              "v": " "
+            },
+            {
+              "t": "link",
+              "v": "ok",
+              "href": "https://a.example/x?y=1&z=2"
+            },
+            {
+              "t": "text",
+              "v": " "
+            },
+            {
+              "t": "text",
+              "v": "[bad](javascript:alert(1)"
+            },
+            {
+              "t": "text",
+              "v": ") continues here snake_case_name."
+            }
+          ]
+        },
+        {
+          "t": "ul",
+          "items": [
+            [
+              {
+                "t": "text",
+                "v": "item one"
+              }
+            ],
+            [
+              {
+                "t": "text",
+                "v": "item "
+              },
+              {
+                "t": "code",
+                "v": "two"
+              }
+            ]
+          ]
+        },
+        {
+          "t": "ol",
+          "items": [
+            [
+              {
+                "t": "text",
+                "v": "first"
+              }
+            ],
+            [
+              {
+                "t": "text",
+                "v": "second"
+              }
+            ]
+          ]
+        },
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "---"
+            }
+          ]
+        },
+        {
+          "t": "code",
+          "lang": "sh",
+          "v": "echo \"<b>\" && echo ```"
+        },
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "After <!-- _class: x --> and <style>p{}</style>."
+            }
+          ]
+        }
+      ],
+      "title": "Every note construct <b> [x] `c<d>`",
+      "file": null,
+      "line": null,
+      "endLine": null,
+      "ref": null,
+      "url": null,
+      "lang": "text",
+      "lines": [],
+      "startLine": 1,
+      "hitIndex": -1
+    },
+    {
+      "n": 12,
+      "body": "A range.",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "A range."
+            }
+          ]
+        }
+      ],
+      "title": "Range capture, longer than a slide",
+      "file": "src/e.ts",
+      "line": 100,
+      "endLine": 139,
+      "ref": "src/e.ts:100-139",
+      "url": "https://github.com/acme/demo/blob/abc1234def5678/src/e.ts#L100-L139",
+      "lang": "typescript",
+      "lines": [
+        "const v0 = call(0); // line 0",
+        "const v1 = call(1); // line 1",
+        "const v2 = call(2); // line 2",
+        "const v3 = call(3); // line 3",
+        "const v4 = call(4); // line 4",
+        "const v5 = call(5); // line 5",
+        "const v6 = call(6); // line 6",
+        "const v7 = call(7); // line 7",
+        "const v8 = call(8); // line 8",
+        "const v9 = call(9); // line 9",
+        "const v10 = call(10); // line 10",
+        "const v11 = call(11); // line 11",
+        "const v12 = call(12); // line 12",
+        "const v13 = call(13); // line 13",
+        "const v14 = call(14); // line 14",
+        "const v15 = call(15); // line 15",
+        "const v16 = call(16); // line 16",
+        "const v17 = call(17); // line 17",
+        "const v18 = call(18); // line 18",
+        "const v19 = call(19); // line 19",
+        "const v20 = call(20); // line 20",
+        "const v21 = call(21); // line 21",
+        "const v22 = call(22); // line 22",
+        "const v23 = call(23); // line 23",
+        "const v24 = call(24); // line 24",
+        "const v25 = call(25); // line 25",
+        "const v26 = call(26); // line 26",
+        "const v27 = call(27); // line 27",
+        "const v28 = call(28); // line 28",
+        "const v29 = call(29); // line 29",
+        "const v30 = call(30); // line 30",
+        "const v31 = call(31); // line 31",
+        "const v32 = call(32); // line 32",
+        "const v33 = call(33); // line 33",
+        "const v34 = call(34); // line 34",
+        "const v35 = call(35); // line 35",
+        "const v36 = call(36); // line 36",
+        "const v37 = call(37); // line 37",
+        "const v38 = call(38); // line 38",
+        "const v39 = call(39); // line 39"
+      ],
+      "startLine": 100,
+      "hitIndex": -1
+    },
+    {
+      "n": 13,
+      "body": "Trim.",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Trim."
+            }
+          ]
+        }
+      ],
+      "title": "Trimmed around the focal line",
+      "file": "src/e.ts",
+      "line": 231,
+      "endLine": null,
+      "ref": "src/e.ts:231",
+      "url": "https://github.com/acme/demo/blob/abc1234def5678/src/e.ts#L231",
+      "lang": "typescript",
+      "lines": [
+        "const v0 = call(0); // line 0",
+        "const v1 = call(1); // line 1",
+        "const v2 = call(2); // line 2",
+        "const v3 = call(3); // line 3",
+        "const v4 = call(4); // line 4",
+        "const v5 = call(5); // line 5",
+        "const v6 = call(6); // line 6",
+        "const v7 = call(7); // line 7",
+        "const v8 = call(8); // line 8",
+        "const v9 = call(9); // line 9",
+        "const v10 = call(10); // line 10",
+        "const v11 = call(11); // line 11",
+        "const v12 = call(12); // line 12",
+        "const v13 = call(13); // line 13",
+        "const v14 = call(14); // line 14",
+        "const v15 = call(15); // line 15",
+        "const v16 = call(16); // line 16",
+        "const v17 = call(17); // line 17",
+        "const v18 = call(18); // line 18",
+        "const v19 = call(19); // line 19",
+        "const v20 = call(20); // line 20",
+        "const v21 = call(21); // line 21",
+        "const v22 = call(22); // line 22",
+        "const v23 = call(23); // line 23",
+        "const v24 = call(24); // line 24",
+        "const v25 = call(25); // line 25",
+        "const v26 = call(26); // line 26",
+        "const v27 = call(27); // line 27",
+        "const v28 = call(28); // line 28",
+        "const v29 = call(29); // line 29",
+        "const v30 = call(30); // line 30",
+        "const v31 = call(31); // line 31",
+        "const v32 = call(32); // line 32",
+        "const v33 = call(33); // line 33",
+        "const v34 = call(34); // line 34",
+        "const v35 = call(35); // line 35",
+        "const v36 = call(36); // line 36",
+        "const v37 = call(37); // line 37",
+        "const v38 = call(38); // line 38",
+        "const v39 = call(39); // line 39"
+      ],
+      "startLine": 200,
+      "hitIndex": 31
+    },
+    {
+      "n": 14,
+      "body": "Line 0 word word word word word word word word word word word word word word \n\nLine 1 word word word word word word word word word word word word word word \n\nLine 2 word word word word word word word word word word word word word word \n\nLine 3 word word word word word word word word word word word word word word \n\nLine 4 word word word word word word word word word word word word word word \n\nLine 5 word word word word word word word word word word word word word word \n\nLine 6 word word word word word word word word word word word word word word \n\nLine 7 word word word word word word word word word word word word word word \n\nLine 8 word word word word word word word word word word word word word word \n\nLine 9 word word word word word word word word word word word word word word \n\nLine 10 word word word word word word word word word word word word word word \n\nLine 11 word word word word word word word word word word word word word word \n\nLine 12 word word word word word word word word word word word word word word \n\nLine 13 word word word word word word word word word word word word word word \n\nLine 14 word word word word word word word word word word word word word word \n\nLine 15 word word word word word word word word word word word word word word",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Line 0 word word word word word word word word word word word word word word"
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Line 1 word word word word word word word word word word word word word word"
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Line 2 word word word word word word word word word word word word word word"
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Line 3 word word word word word word word word word word word word word word"
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Line 4 word word word word word word word word word word word word word word"
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Line 5 word word word word word word word word word word word word word word"
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Line 6 word word word word word word word word word word word word word word"
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Line 7 word word word word word word word word word word word word word word"
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Line 8 word word word word word word word word word word word word word word"
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Line 9 word word word word word word word word word word word word word word"
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Line 10 word word word word word word word word word word word word word word"
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Line 11 word word word word word word word word word word word word word word"
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Line 12 word word word word word word word word word word word word word word"
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Line 13 word word word word word word word word word word word word word word"
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Line 14 word word word word word word word word word word word word word word"
+            }
+          ]
+        },
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Line 15 word word word word word word word word word word word word word word"
+            }
+          ]
+        }
+      ],
+      "title": "A note too long to share a slide with its code",
+      "file": "src/f.ts",
+      "line": 5,
+      "endLine": null,
+      "ref": "src/f.ts:5",
+      "url": "https://github.com/acme/demo/blob/abc1234def5678/src/f.ts#L5",
+      "lang": "typescript",
+      "lines": [
+        "const v0 = call(0); // line 0",
+        "const v1 = call(1); // line 1",
+        "const v2 = call(2); // line 2",
+        "const v3 = call(3); // line 3",
+        "const v4 = call(4); // line 4",
+        "const v5 = call(5); // line 5",
+        "const v6 = call(6); // line 6",
+        "const v7 = call(7); // line 7",
+        "const v8 = call(8); // line 8",
+        "const v9 = call(9); // line 9",
+        "const v10 = call(10); // line 10",
+        "const v11 = call(11); // line 11"
+      ],
+      "startLine": 1,
+      "hitIndex": 4
+    },
+    {
+      "n": 15,
+      "body": "",
+      "blocks": [],
+      "title": "Code that contains a fence",
+      "file": "src/g.ts",
+      "line": 1,
+      "endLine": null,
+      "ref": "src/g.ts:1",
+      "url": "https://github.com/acme/demo/blob/abc1234def5678/src/g.ts#L1",
+      "lang": "typescript",
+      "lines": [
+        "md += '```' + lang;",
+        "md += '````';"
+      ],
+      "startLine": 1,
+      "hitIndex": 0
+    },
+    {
+      "n": 16,
+      "body": "Note.",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Note."
+            }
+          ]
+        }
+      ],
+      "title": "Filler 0",
+      "file": null,
+      "line": null,
+      "endLine": null,
+      "ref": null,
+      "url": null,
+      "lang": "text",
+      "lines": [],
+      "startLine": 1,
+      "hitIndex": -1
+    },
+    {
+      "n": 17,
+      "body": "Note.",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Note."
+            }
+          ]
+        }
+      ],
+      "title": "Filler 1",
+      "file": null,
+      "line": null,
+      "endLine": null,
+      "ref": null,
+      "url": null,
+      "lang": "text",
+      "lines": [],
+      "startLine": 1,
+      "hitIndex": -1
+    },
+    {
+      "n": 18,
+      "body": "Note.",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Note."
+            }
+          ]
+        }
+      ],
+      "title": "Filler 2",
+      "file": null,
+      "line": null,
+      "endLine": null,
+      "ref": null,
+      "url": null,
+      "lang": "text",
+      "lines": [],
+      "startLine": 1,
+      "hitIndex": -1
+    },
+    {
+      "n": 19,
+      "body": "Note.",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "Note."
+            }
+          ]
+        }
+      ],
+      "title": "Filler 3",
+      "file": null,
+      "line": null,
+      "endLine": null,
+      "ref": null,
+      "url": null,
+      "lang": "text",
+      "lines": [],
+      "startLine": 1,
+      "hitIndex": -1
+    }
+  ]
+}

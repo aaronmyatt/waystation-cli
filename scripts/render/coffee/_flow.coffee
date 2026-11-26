@@ -1,5 +1,6 @@
 # ──────────────────────────────────────────────────────────────────────────
-# Shared plumbing for the CoffeeScript render scripts (html, marp, typst).
+# Shared plumbing for the render scripts beside it: html, marp, typst,
+# mermaid, codetour, and the wrapper, render.
 #
 # Each script takes a flow id. This file is the part they share, and it is
 # only plumbing:
@@ -11,7 +12,7 @@
 # There is no data reshaping here. `way export --json` prints the flow
 # already flattened for rendering: code lines unpacked, the focal line
 # found, permalinks built, notes parsed into blocks. That work lives once, in
-# src/flows/view.ts.
+# `toFlowView` in src/big.coffee.
 #
 # Runs on Node with CoffeeScript 2:
 #   brew install coffeescript        (or: npm install -g coffeescript)
@@ -79,12 +80,13 @@ readArgs = (usage, extra = {}) ->
 # Fetch a flow, ready to render.
 #
 #   • `flowId` is handed to `way export <flowId> --json`, which accepts a
-#     flow's id or any part of its name (src/flows/crud.ts, resolveFlowId).
+#     flow's id or any part of its name (`resolveFlowId` in
+#     src/big_helpers.coffee).
 #   • `-` reads that same JSON from stdin instead, so the scripts also sit at
 #     the end of a pipe: `way export my-flow --json | html.coffee -`.
 #   • $WAY_BIN names the `way` program when it is not on PATH.
 #
-# Returns the view described in src/flows/view.ts:
+# Returns the view `toFlowView` builds (src/big.coffee):
 #   { name, description, descriptionSpans, repo, branch, commit, updatedAt,
 #     files, steps: [{ n, title, body, blocks, file, line, endLine, ref, url,
 #                      lang, lines, startLine, hitIndex }] }
@@ -138,4 +140,4 @@ module.exports = { escapeHtml, slugify, plural, fail, readArgs, loadFlow, emit, 
 # # 2. A flow from your database, by id or by part of its name
 # flow = loadFlow 'export'
 # [flow.name, flow.steps.length]
-# (s.ref for s in flow.steps)               # → [ 'src/cli.ts:116-124', … ]
+# (s.ref for s in flow.steps)               # → [ 'src/cli.coffee:129-137', … ]

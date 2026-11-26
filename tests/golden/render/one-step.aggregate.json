@@ -1,0 +1,34 @@
+{
+  "flow": {
+    "name": "One"
+  },
+  "matches": [
+    {
+      "flow_match_id": "1f0a986a-0945-47a2-bb17-845dc533d844",
+      "flows_id": "afbdebcc-3425-4f9a-9139-733a46988de4",
+      "matches_id": "e471fea7dfb5932a8996778c6aa77206",
+      "order_index": 0,
+      "content_kind": "note",
+      "content_id": "b338b0fa-2f89-4c4f-8a30-60013b6ee66d",
+      "updated_at": "2026-11-23 13:43:44",
+      "match": {
+        "id": "e471fea7dfb5932a8996778c6aa77206",
+        "line": "      case 'export':\n        await exportCommand(rest[0], {\n          ...common,\n          out: args.out,\n          frontmatter: args.frontmatter,\n          exportLinks: args['export-links'],\n          pretty: args.pretty,\n        });\n        break;",
+        "file_path": "/work/waystation-cli/src/cli.ts",
+        "repo_relative_file_path": "src/cli.ts",
+        "file_name": "cli.ts",
+        "line_no": 116,
+        "grep_meta": "{\"context_lines\":[\"      case 'export':\",\"        await exportCommand(rest[0], {\",\"          ...common,\",\"          out: args.out,\",\"          frontmatter: args.frontmatter,\",\"          exportLinks: args['export-links'],\",\"          pretty: args.pretty,\",\"        });\",\"        break;\"],\"context_start_line\":116,\"matched_index_in_context\":0,\"language\":\"typescript\"}",
+        "git_repo_root": "aaronmyatt/waystation-cli",
+        "git_commit_sha": "68a2e62b7694de882c747af1372af71f675364e9",
+        "git_branch": "main"
+      },
+      "step_content": {
+        "id": "b338b0fa-2f89-4c4f-8a30-60013b6ee66d",
+        "title": "CLI dispatch",
+        "body": "The `export` case forwards parsed flags to `exportCommand`. No domain logic lives here.",
+        "file_path": null
+      }
+    }
+  ]
+}

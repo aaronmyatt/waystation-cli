@@ -1,0 +1,45 @@
+{
+  "name": "<script>alert(1)</script> \"q\"",
+  "description": "",
+  "descriptionSpans": [],
+  "repo": null,
+  "branch": null,
+  "commit": null,
+  "updatedAt": null,
+  "files": [
+    "a.ts"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "body": "[bad](javascript:alert(1)) <img src=x>",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "[bad](javascript:alert(1)"
+            },
+            {
+              "t": "text",
+              "v": ") <img src=x>"
+            }
+          ]
+        }
+      ],
+      "title": "say \"hi\" <b> # & `x`",
+      "file": "a.ts",
+      "line": 1,
+      "endLine": null,
+      "ref": "a.ts:1",
+      "url": null,
+      "lang": "text",
+      "lines": [
+        "const a = \"</code><script>\";"
+      ],
+      "startLine": 1,
+      "hitIndex": 0
+    }
+  ]
+}

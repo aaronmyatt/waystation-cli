@@ -1,0 +1,67 @@
+```mermaid
+%% Waystation flow: Tricky <b> "flow" \ </style> --> name
+flowchart LR
+  subgraph f1["src/a.ts"]
+    s1["1 · C family: comments, strings, calls, types<br/>L13"]
+  end
+  subgraph f2["tools/x.py"]
+    s2["2 · Python<br/>L8"]
+  end
+  subgraph f3["db/q.sql"]
+    s3["3 · SQL is case-blind<br/>L1"]
+  end
+  subgraph f4["conf/app.yaml"]
+    s4["4 · app.yaml:4<br/>L4"]
+  end
+  subgraph f5["bin/run"]
+    s5["5 · run:1<br/>L1"]
+  end
+  subgraph f6["lib/x.rb"]
+    s6["6 · x.rb:1<br/>L1"]
+  end
+  subgraph f7["/w/old.go"]
+    s7["7 · Legacy context shape<br/>L20"]
+  end
+  subgraph f8["src/b.ts"]
+    s8["8 · Broken grep_meta falls back to the line<br/>L5-6"]
+  end
+  subgraph f9["src/c.unknownlang"]
+    s9["9 · No context at all<br/>L1"]
+  end
+  subgraph f10["src/d.ts"]
+    s10["10 · Focal index out of range<br/>L1"]
+  end
+  subgraph f11["src/e.ts"]
+    s12["12 · Range capture, longer than a slide<br/>L100-139"]
+    s13["13 · Trimmed around the focal line<br/>L231"]
+  end
+  subgraph f12["src/f.ts"]
+    s14["14 · A note too long to share a slide with its code<br/>L5"]
+  end
+  subgraph f13["src/g.ts"]
+    s15["15 · Code that contains a fence<br/>L1"]
+  end
+  s11(["11 · Every note construct #lt;b#gt; [x] `c#lt;d#gt;`"])
+  s16(["16 · Filler 0"])
+  s17(["17 · Filler 1"])
+  s18(["18 · Filler 2"])
+  s19(["19 · Filler 3"])
+  s1 --> s2
+  s2 --> s3
+  s3 --> s4
+  s4 --> s5
+  s5 --> s6
+  s6 --> s7
+  s7 --> s8
+  s8 --> s9
+  s9 --> s10
+  s10 --> s11
+  s11 --> s12
+  s12 --> s13
+  s13 --> s14
+  s14 --> s15
+  s15 --> s16
+  s16 --> s17
+  s17 --> s18
+  s18 --> s19
+```
