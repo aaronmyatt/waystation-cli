@@ -50,10 +50,324 @@
 
 fs = require 'node:fs'
 path = require 'node:path'
+crypto = require 'node:crypto'
 {
   runStages, jpGet, P, openDb
   resolveFlowId, loadAggregate, generateFlowMarkdown, showInTerminal
 } = require './big_helpers'
+
+# Feature: Add a waypoint
+#
+# `way add path:line` saves one stop on a route: the line, the code around
+# it, and where it lives in git. The first waypoint starts a flow; later
+# ones join it with --flow.
+#
+# The spec and the file are checked before the database is opened, so a
+# mistyped command stores nothing and creates nothing.
+
+addWaypoint = (input, deps) ->
+  { filePath, lineNo, endLine } = parseAddSpec input.spec, deps.cwd
+  match = buildMatchFromCapture filePath, readSourceFile(filePath), lineNo, endLine
+  saved = saveMatch {
+    db: openDb deps
+    match
+    flowId: input.flow
+    defaultLocalOnly: input.localOnly
+    stepTitle: input.title
+    stepDesc: input.desc
+  }, deps
+  { stdout: "#{savedLine saved, input}\n" }
+
+# Rule: A waypoint is a line or a range in a file
+
+# How many lines to keep either side of a single line, like `grep -C 3`.
+CONTEXT_LINES_BEFORE = 3
+CONTEXT_LINES_AFTER = 3
+
+# Scenario: A spec that is not path:line
+# Scenario: A range that ends before it starts
+# Read "path:line" or "path:start:end". The split is on the last one or two
+# colons, so a colon inside the path is kept.
+parseAddSpec = (spec, cwd = process.cwd()) ->
+  throw new Error 'add: expected <path>:<line>[:<endLine>] argument' unless spec
+  parts = spec.split ':'
+  throw new Error "add: malformed spec \"#{spec}\" (expected <path>:<line>)" if parts.length < 2
+  numbers = if parts.length >= 3 then 2 else 1
+  [lineText, endText] = parts.slice -numbers
+  filePath = path.resolve cwd, parts.slice(0, -numbers).join ':'
+  lineNo = Number lineText
+  endLine = if endText then Number endText else undefined
+  if not Number.isFinite(lineNo) or lineNo < 1
+    throw new Error "add: invalid line number \"#{lineText}\""
+  if endLine isnt undefined and (not Number.isFinite(endLine) or endLine < lineNo)
+    throw new Error "add: invalid end line \"#{endText}\" (must be ≥ start line #{lineNo})"
+  { filePath, lineNo, endLine }
+
+# Scenario: A file that cannot be read
+# Read as UTF-8 the way a browser would: a byte-order mark at the start is
+# dropped, and bytes that are not UTF-8 become U+FFFD instead of an error.
+# Ref: https://developer.mozilla.org/en-US/docs/Web/API/TextDecoder/TextDecoder
+readSourceFile = (filePath) -> new TextDecoder().decode fs.readFileSync filePath
+
+# Scenario: Capture one line with three lines either side
+# Scenario: Capture near the top of a file
+# Scenario: Capture near the end of a file
+# Scenario: Capture a range
+# Scenario: A line past the end of the file
+# Scenario: A range past the end of the file
+# Build the row for `matches`. `grep_meta` is what `way show` and
+# `way export` draw the code from; without it a step is a heading with
+# nothing under it.
+#
+# A file that ends with a line break has one more, empty, line after it,
+# and that line counts.
+buildMatchFromCapture = (filePath, fileText, lineNo, endLine) ->
+  allLines = fileText.split /\r?\n/
+  target = lineNo - 1
+  start = if endLine then target else Math.max 0, target - CONTEXT_LINES_BEFORE
+  stop = if endLine then endLine - 1 else Math.min allLines.length - 1, target + CONTEXT_LINES_AFTER
+  if target < 0 or target >= allLines.length
+    throw new Error "add: line #{lineNo} out of range (file has #{allLines.length} lines)"
+  if endLine isnt undefined and endLine > allLines.length
+    throw new Error "add: end line #{endLine} out of range (file has #{allLines.length} lines)"
+  contextLines = allLines.slice start, stop + 1
+  {
+    # One line is stored as itself. A range is stored as the whole slice:
+    # it is a different thing from a single capture of its first line, and
+    # the two get different ids (see `generateContentBasedId`).
+    line: if endLine then contextLines.join '\n' else allLines[target]
+    file_path: filePath
+    file_name: path.basename filePath
+    line_no: lineNo
+    grep_meta: JSON.stringify
+      context_lines: contextLines
+      context_start_line: start + 1
+      matched_index_in_context: lineNo - (start + 1)
+      language: detectLanguage filePath
+  }
+
+# The word after the opening fence of a code block, by file extension.
+LANGUAGES =
+  '.ts': 'typescript', '.tsx': 'typescript'
+  '.js': 'javascript', '.jsx': 'javascript', '.mjs': 'javascript', '.cjs': 'javascript'
+  '.py': 'python', '.rb': 'ruby', '.go': 'go', '.rs': 'rust'
+  '.sh': 'bash', '.bash': 'bash', '.zsh': 'bash'
+  '.sql': 'sql', '.md': 'markdown', '.json': 'json'
+  '.yaml': 'yaml', '.yml': 'yaml', '.toml': 'toml'
+  '.html': 'html', '.css': 'css', '.scss': 'scss'
+  '.c': 'c', '.h': 'c', '.cpp': 'cpp', '.cc': 'cpp', '.hpp': 'cpp'
+  '.java': 'java', '.kt': 'kotlin', '.swift': 'swift', '.php': 'php'
+
+# Scenario: The language follows the file extension
+detectLanguage = (filePath) -> LANGUAGES[path.extname(filePath).toLowerCase()] ? 'text'
+
+# Rule: A waypoint records where the code lives in git
+
+# No single git or gh call may take longer than this.
+GIT_TIMEOUT_MS = 5000
+
+# Scenario: Capture outside any repository
+NO_GIT_INFO =
+  repoRoot: undefined
+  commitSha: 'unknown'
+  branch: 'unknown'
+  remoteUrl: undefined
+  repoRelativePath: undefined
+
+# Ask git or gh one thing. Returns what it printed, trimmed, or undefined
+# when it failed or printed nothing. These are probes: a folder that is not
+# a checkout is an everyday answer, not an error.
+probe = (deps, cwd, command, args) ->
+  result = deps.run command, args, { cwd, timeout: GIT_TIMEOUT_MS }
+  return undefined unless result.ok
+  result.stdout.trim() or undefined
+
+# Scenario: Capture inside a GitHub repository
+# Scenario: Capture inside this repository
+# What git knows about the folder a file is in.
+# Ref: https://git-scm.com/docs/git-rev-parse
+getGitInfo = (dir, filePath, deps) ->
+  git = (args...) -> probe deps, dir, 'git', args
+  return NO_GIT_INFO unless git('rev-parse', '--is-inside-work-tree') is 'true'
+  top = git 'rev-parse', '--show-toplevel'
+  return NO_GIT_INFO unless top
+  commitSha = git('rev-parse', 'HEAD') or git('rev-parse', '--short', 'HEAD') or 'unknown'
+  branch = findBranch git
+  remoteUrl = findRemoteUrl git, (args...) -> probe deps, dir, 'gh', args
+  {
+    repoRoot: parseGitHubRepo(remoteUrl) or top
+    commitSha
+    branch
+    remoteUrl
+    repoRelativePath: relativeToRepo top, filePath
+  }
+
+# The branch name, with two more tries for a checkout that is not on one.
+findBranch = (git) ->
+  branch = git 'rev-parse', '--abbrev-ref', 'HEAD'
+  branch = git 'symbolic-ref', '--short', 'HEAD' if not branch or branch is 'HEAD'
+  branch = git 'describe', '--all', '--exact-match' if not branch or branch is 'HEAD'
+  branch or 'unknown'
+
+# Scenario: The remote is found by trying five sources in order
+# gh goes first because it gives a clean https address whatever the remote
+# is called; the rest are plain git, for when gh is missing or not signed in.
+# Ref: https://cli.github.com/manual/gh_repo_view
+# Ref: https://git-scm.com/docs/git-remote
+findRemoteUrl = (git, gh) ->
+  url = gh 'repo', 'view', '--json', 'url', '-q', '.url'
+  unless url
+    nameWithOwner = gh 'repo', 'view', '--json', 'nameWithOwner', '-q', '.nameWithOwner'
+    url = "https://github.com/#{nameWithOwner}" if nameWithOwner
+  url or= git 'remote', 'get-url', 'origin'
+  url or= git 'config', '--get', 'remote.origin.url'
+  return url if url
+  first = git('remote')?.split('\n')[0]
+  if first then git 'remote', 'get-url', first else undefined
+
+# `owner/repo` from a GitHub address, https or ssh. Undefined for any
+# address that is not GitHub's.
+parseGitHubRepo = (remoteUrl) ->
+  return undefined unless remoteUrl
+  found = remoteUrl.match /github\.com[\/:]([^\/]+)\/([^\/\.]+)/
+  if found then "#{found[1]}/#{found[2]}" else undefined
+
+# Scenario: A file outside the repository keeps its full path
+# The file's path inside the checkout. A path that climbs out of the
+# checkout is not recorded; this happens when the file is named through a
+# symbolic link, because git reports the real folder.
+relativeToRepo = (top, filePath) ->
+  return undefined unless top and filePath
+  relative = path.relative(top, filePath).replace /\\/g, '/'
+  if relative.startsWith '..' then undefined else relative
+
+# Rule: The first waypoint starts a flow and later ones join it
+
+# The stages that store a waypoint. `ctx` starts as
+#   { db, match, flowId, defaultLocalOnly, stepTitle, stepDesc }
+# and gains `resultMatchId`, `stepContentId` and `flowMatchId` on the way.
+saveMatch = (ctx, deps) ->
+  runStages ctx, deps, [
+    enrichWithGitInfo
+    generateContentBasedId
+    insertMatchRow
+    insertStepContentRow
+    ensureContainingFlow
+    insertFlowMatchLink
+  ]
+
+# `repo_relative_file_path` may not be empty in the table, so a file outside
+# any checkout stores its full path there.
+enrichWithGitInfo = (ctx, deps) ->
+  info = getGitInfo path.dirname(ctx.match.file_path), ctx.match.file_path, deps
+  match = {
+    ctx.match...
+    git_repo_root: parseGitHubRepo(info.remoteUrl) or info.repoRoot
+    git_commit_sha: info.commitSha
+    git_branch: info.branch
+    repo_relative_file_path: info.repoRelativePath ? ctx.match.file_path
+  }
+  { ctx..., match }
+
+# The match's id is worked out from what it is: the same line of the same
+# file at the same commit always gets the same id, on any machine. It is the
+# first 32 hex characters of sha256("line|file_path|commit").
+# Ref: https://nodejs.org/api/crypto.html#cryptocreatehashalgorithm-options
+generateContentBasedId = (ctx) ->
+  content = "#{ctx.match.line}|#{ctx.match.file_path}|#{ctx.match.git_commit_sha or 'unknown'}"
+  id = crypto.createHash('sha256').update(content).digest('hex').slice 0, 32
+  { ctx..., match: { ctx.match..., id } }
+
+# Scenario: Capture the same line twice
+# A second capture of the same line meets its own id. The row is kept and
+# the fields that can fairly change are written again: the context, the
+# line number, the path inside the repo.
+# Ref: https://sqlite.org/lang_upsert.html
+insertMatchRow = (ctx) ->
+  match = ctx.match
+  ctx.db.run """
+    INSERT INTO matches
+    (id, line, file_path, repo_relative_file_path, file_name, line_no,
+     grep_meta, git_repo_root, git_commit_sha, git_branch)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(id) DO UPDATE SET
+      grep_meta = excluded.grep_meta,
+      line_no = excluded.line_no,
+      repo_relative_file_path = excluded.repo_relative_file_path,
+      file_name = excluded.file_name,
+      updated_at = CURRENT_TIMESTAMP
+  """, [
+    match.id, match.line, match.file_path, match.repo_relative_file_path ? null, match.file_name
+    match.line_no, match.grep_meta ? null, match.git_repo_root ? null
+    match.git_commit_sha ? null, match.git_branch ? null
+  ]
+  { ctx..., resultMatchId: match.id }
+
+# Scenario: Attach a title and a note
+# A title or a note is a row of its own in `step_contents`.
+# Ref: https://nodejs.org/api/crypto.html#cryptorandomuuidoptions
+insertStepContentRow = (ctx) ->
+  return ctx unless ctx.stepTitle or ctx.stepDesc
+  id = crypto.randomUUID()
+  ctx.db.run """
+    INSERT INTO step_contents (id, kind, title, body, created_at, updated_at)
+    VALUES (?, 'note', ?, ?, datetime('now'), datetime('now'))
+  """, [id, ctx.stepTitle ? null, ctx.stepDesc ? null]
+  { ctx..., stepContentId: id }
+
+# Scenario: The first waypoint starts a flow
+# Scenario: Keep a new flow local with --local-only
+# With no --flow, a flow is made and named after the moment it was made.
+ensureContainingFlow = (ctx, deps) ->
+  return ctx if ctx.flowId
+  flowId = insertFlow ctx.db,
+    name: "New Flow #{deps.now().toISOString()}"
+    description: 'Auto-created flow for match'
+    git_repo_root: ctx.match.git_repo_root
+    git_commit_sha: ctx.match.git_commit_sha
+    git_branch: ctx.match.git_branch
+    local_only: ctx.defaultLocalOnly ? no
+  { ctx..., flowId }
+
+insertFlow = (db, flow) ->
+  id = crypto.randomUUID()
+  db.run """
+    INSERT INTO flows (
+      id, name, description,
+      git_repo_root, git_commit_sha, git_branch,
+      local_only, created_at, updated_at, archived
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, datetime('now'), datetime('now'), 0)
+  """, [
+    id, flow.name, flow.description ? '', flow.git_repo_root ? null, flow.git_commit_sha ? null
+    flow.git_branch ? null, (if flow.local_only then 1 else 0)
+  ]
+  id
+
+# Scenario: Add to a flow with --flow
+# The step goes on the end: its place is the number of steps the flow has,
+# leaving out archived ones. A step with a title or a note is stored as a
+# note that also points at its match, so both are drawn.
+insertFlowMatchLink = (ctx) ->
+  row = ctx.db.get 'SELECT COUNT(*) AS count FROM flow_matches WHERE flows_id = ? AND archived = 0', [ctx.flowId]
+  flowMatchId = crypto.randomUUID()
+  ctx.db.run """
+    INSERT INTO flow_matches
+    (id, flows_id, matches_id, order_index, content_kind, content_id, archived)
+    VALUES (?, ?, ?, ?, ?, ?, 0)
+  """, [
+    flowMatchId, ctx.flowId, ctx.resultMatchId, row?.count ? 0
+    (if ctx.stepContentId then 'note' else 'match'), ctx.stepContentId ? ctx.resultMatchId
+  ]
+  { ctx..., flowMatchId }
+
+# Scenario: The saved line names the flow
+# Other programs cut the flow id out of this line, so its shape is a promise:
+#   Saved match <hash> → flow <uuid> (step <uuid>)
+savedLine = (saved, input) ->
+  line = "Saved match #{saved.resultMatchId} → flow #{saved.flowId} (step #{saved.flowMatchId})"
+  line += " title=\"#{input.title}\"" if input.title
+  line += " desc=\"#{input.desc.slice 0, 60}#{if input.desc.length > 60 then '…' else ''}\"" if input.desc
+  line
 
 # Feature: Export a flow
 #
@@ -526,12 +840,12 @@ cleanupOrphanedFlowMatches = (ctx) ->
 
 # Scenario: sqlite3 is not installed
 ensureSqlite3Available = (ctx, deps) ->
-  probe = deps.checkSqlite()
-  unless probe.available
+  installed = deps.checkSqlite()
+  unless installed.available
     throw new Error 'sqlite3 CLI not found on PATH. Install it (macOS: `brew install sqlite`, ' +
       'Ubuntu/Debian: `sudo apt install sqlite3`, Fedora: `sudo dnf install sqlite`, ' +
       'Arch: `sudo pacman -S sqlite`, Windows: https://sqlite.org/download.html) and re-run.'
-  { ctx..., sqliteVersion: probe.version }
+  { ctx..., sqliteVersion: installed.version }
 
 # Scenario: Narrate the steps with -v
 # `deps.log` is silent unless -v was given; the driver and the stages above
@@ -608,6 +922,10 @@ syncFlows = ->
 # One export opens every section to tests. tests/big_shape.test.coffee fails
 # if a function above is missing from it.
 module.exports = {
+  addWaypoint, parseAddSpec, readSourceFile, buildMatchFromCapture, detectLanguage
+  probe, getGitInfo, findBranch, findRemoteUrl, parseGitHubRepo, relativeToRepo
+  saveMatch, enrichWithGitInfo, generateContentBasedId, insertMatchRow, insertStepContentRow
+  ensureContainingFlow, insertFlow, insertFlowMatchLink, savedLine
   exportFlow, refusePrettyWithOut, exportMarkdown, addFrontmatter, refuseJsonWithMarkdownFlags, exportView
   toFlowView, toStepView, rangeEnd, stepUrl, contextMeta, readContext, splitLines
   parseBlocks, fencedCode, listItem, isSafeHref, parseInline, inlineSpan

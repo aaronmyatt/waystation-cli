@@ -19,11 +19,12 @@
 
 fs = require 'node:fs'
 path = require 'node:path'
+crypto = require 'node:crypto'
 assert = require 'node:assert/strict'
 way = require '../src/big'
-sqlite = require '../src/sqlite'
+cli = require '../src/cli'
 { scenarios } = require './support/features'
-{ withWorld, recordingLogger, runWay } = require './support/world'
+{ REPO, withWorld, recordingLogger, runWay } = require './support/world'
 
 # The files in a folder whose names mark them as backups.
 backupsIn = (dir) -> (name for name in fs.readdirSync(dir) when /-backup-\d+\.db$/.test name).sort()
@@ -102,13 +103,276 @@ fakeRun = (working = []) ->
 # The name of the flow a `show` call shows.
 shownName = (world, flow) -> JSON.parse(way.showFlow({ flow, json: yes }, world.deps).stdout).flow.name
 
-# ── Export a flow ────────────────────────────────────────────────────────
-
+# The id the feature files use for their example flow.
 BOOT = '3f2a9c1e-5b7d-4e2a-9c61-0d8e4f7a1b23'
-COMMIT = '548903b08ca7a7e7cdb9fbbc1b8f957c622e4dc2'
-# A ten-line file: "const line1 = 1;" … "const line10 = 10;".
+
+# ── Add a waypoint ───────────────────────────────────────────────────────
+
+# A ten-line file: "const line1 = 1;" … "const line10 = 10;". No line break
+# after line 10, so the file has ten lines, not eleven.
 TEN_LINES = ("const line#{n} = #{n};" for n in [1..10])
 
+# A world with the database set up and `src/server.ts` in it, outside any
+# git checkout. `body` gets a function that adds a waypoint there.
+withServerFile = (body) ->
+  withDatabase (world, db) ->
+    file = world.write 'src/server.ts', TEN_LINES.join '\n'
+    add = (input, deps = world.deps) -> way.addWaypoint input, deps
+    body { world, db, file, add }
+
+# The one row in `matches`, with its context read out of `grep_meta`.
+storedMatch = (db) ->
+  rows = db.query 'SELECT * FROM matches'
+  assert.equal rows.length, 1
+  { rows[0]..., meta: JSON.parse rows[0].grep_meta }
+
+counts = (db) ->
+  count = (table) -> db.get("SELECT COUNT(*) AS n FROM #{table}").n
+  { flows: count('flows'), matches: count('matches'), steps: count('flow_matches') }
+
+NOTHING_STORED = { flows: 0, matches: 0, steps: 0 }
+
+# A stand-in for `deps.run` that answers git and gh from a table of
+# "command and arguments" → output. Anything not in the table fails. Every
+# call is kept, in order.
+scriptedGit = (answers) ->
+  calls = []
+  run = (command, args) ->
+    asked = "#{command} #{args.join ' '}"
+    calls.push asked
+    if asked of answers then { ok: yes, stdout: "#{answers[asked]}\n", stderr: '' } else { ok: no, stdout: '', stderr: '' }
+  { calls, run }
+
+# The answers a checkout gives before the remote is asked for.
+IN_A_CHECKOUT = (top) ->
+  'git rev-parse --is-inside-work-tree': 'true'
+  'git rev-parse --show-toplevel': top
+  'git rev-parse HEAD': '548903b08ca7a7e7cdb9fbbc1b8f957c622e4dc2'
+  'git rev-parse --abbrev-ref HEAD': 'main'
+
+# The real `deps.run`, but with `gh` out of reach, so no test asks GitHub.
+gitWithoutGh = (command, args, options) ->
+  if command is 'gh' then { ok: no, stdout: '', stderr: '' } else cli.runCommand command, args, options
+
+scenarios 'Add a waypoint',
+  'Capture one line with three lines either side': ->
+    withServerFile ({ db, file, add }) ->
+      add { spec: 'src/server.ts:5' }
+      match = storedMatch db
+      assert.deepEqual [match.line, match.line_no], ['const line5 = 5;', 5]
+      assert.deepEqual [match.file_path, match.file_name], [file, 'server.ts']
+      assert.deepEqual match.meta.context_lines, TEN_LINES[1..7]
+      assert.deepEqual [match.meta.context_start_line, match.meta.matched_index_in_context], [2, 3]
+
+  'Capture near the top of a file': ->
+    withServerFile ({ db, add }) ->
+      add { spec: 'src/server.ts:1' }
+      { meta } = storedMatch db
+      assert.deepEqual meta.context_lines, TEN_LINES[0..3]
+      assert.deepEqual [meta.context_start_line, meta.matched_index_in_context], [1, 0]
+
+  'Capture near the end of a file': ->
+    withServerFile ({ db, add }) ->
+      add { spec: 'src/server.ts:10' }
+      { meta } = storedMatch db
+      assert.deepEqual meta.context_lines, TEN_LINES[6..9]
+      assert.deepEqual [meta.context_start_line, meta.matched_index_in_context], [7, 3]
+
+  'Capture a range': ->
+    withServerFile ({ db, add }) ->
+      add { spec: 'src/server.ts:2:5' }
+      match = storedMatch db
+      assert.deepEqual match.meta.context_lines, TEN_LINES[1..4]
+      assert.deepEqual [match.meta.context_start_line, match.meta.matched_index_in_context], [2, 0]
+      assert.equal match.line_no, 2
+      assert.equal match.line, TEN_LINES[1..4].join '\n'
+
+  'The language follows the file extension': ->
+    withServerFile ({ world, db, add }) ->
+      world.write 'tools/report.py', 'import sys\nprint(sys.argv)\n'
+      add { spec: 'tools/report.py:2' }
+      assert.equal storedMatch(db).meta.language, 'python'
+    assert.equal way.detectLanguage('a/b.ts'), 'typescript'
+    assert.equal way.detectLanguage('README.MD'), 'markdown'
+    assert.equal way.detectLanguage('data.xyz'), 'text'
+    assert.equal way.detectLanguage('Makefile'), 'text'
+
+  'A spec that is not path:line': ->
+    withServerFile ({ db, add }) ->
+      assert.throws (-> add { spec: 'src/server.ts' }),
+        { message: 'add: malformed spec "src/server.ts" (expected <path>:<line>)' }
+      assert.throws (-> add { spec: 'src/server.ts:abc' }), { message: 'add: invalid line number "abc"' }
+      assert.throws (-> add { spec: 'src/server.ts:0' }), { message: 'add: invalid line number "0"' }
+      assert.throws (-> add {}), { message: 'add: expected <path>:<line>[:<endLine>] argument' }
+      assert.deepEqual counts(db), NOTHING_STORED
+
+  'A range that ends before it starts': ->
+    withServerFile ({ db, add }) ->
+      assert.throws (-> add { spec: 'src/server.ts:5:2' }),
+        { message: 'add: invalid end line "2" (must be ≥ start line 5)' }
+      assert.deepEqual counts(db), NOTHING_STORED
+
+  'A line past the end of the file': ->
+    withServerFile ({ db, add }) ->
+      assert.throws (-> add { spec: 'src/server.ts:999' }),
+        { message: 'add: line 999 out of range (file has 10 lines)' }
+      assert.deepEqual counts(db), NOTHING_STORED
+
+  'A range past the end of the file': ->
+    withServerFile ({ db, add }) ->
+      assert.throws (-> add { spec: 'src/server.ts:5:999' }),
+        { message: 'add: end line 999 out of range (file has 10 lines)' }
+      assert.deepEqual counts(db), NOTHING_STORED
+
+  'A file that cannot be read': ->
+    withServerFile ({ world, db, add }) ->
+      assert.throws (-> add { spec: 'src/missing.ts:1' }), (err) ->
+        assert.ok err.message.includes path.join world.home, 'src', 'missing.ts'
+        yes
+      assert.deepEqual counts(db), NOTHING_STORED
+
+  'Capture inside a GitHub repository': ->
+    withServerFile ({ world, db }) ->
+      git = (args...) -> cli.runCommand 'git', args, { cwd: world.home }
+      git 'init', '-q', '-b', 'main'
+      git 'add', '.'
+      git '-c', 'user.name=T', '-c', 'user.email=t@example.com', 'commit', '-q', '-m', 'One'
+      git 'remote', 'add', 'origin', 'git@github.com:acme/demo.git'
+      way.addWaypoint { spec: 'src/server.ts:5' }, world.depsWith { run: gitWithoutGh }
+      match = storedMatch db
+      assert.deepEqual [match.git_repo_root, match.git_branch], ['acme/demo', 'main']
+      assert.equal match.git_commit_sha, git('rev-parse', 'HEAD').stdout.trim()
+      assert.match match.git_commit_sha, /^[0-9a-f]{40}$/
+      assert.equal match.repo_relative_file_path, 'src/server.ts'
+
+  'The remote is found by trying five sources in order': ->
+    withServerFile ({ world, db }) ->
+      fake = scriptedGit { IN_A_CHECKOUT(world.home)..., 'git remote get-url origin': 'git@github.com:acme/demo.git' }
+      way.addWaypoint { spec: 'src/server.ts:5' }, world.depsWith { run: fake.run }
+      assert.deepEqual fake.calls[4..], [
+        'gh repo view --json url -q .url'
+        'gh repo view --json nameWithOwner -q .nameWithOwner'
+        'git remote get-url origin'
+      ]
+      assert.equal storedMatch(db).git_repo_root, 'acme/demo'
+    # With no answer anywhere, all five are tried and the folder stands in.
+    withServerFile ({ world, db }) ->
+      fake = scriptedGit { IN_A_CHECKOUT(world.home)..., 'git remote': 'upstream\nfork' }
+      way.addWaypoint { spec: 'src/server.ts:5' }, world.depsWith { run: fake.run }
+      assert.deepEqual fake.calls[4..], [
+        'gh repo view --json url -q .url'
+        'gh repo view --json nameWithOwner -q .nameWithOwner'
+        'git remote get-url origin'
+        'git config --get remote.origin.url'
+        'git remote'
+        'git remote get-url upstream'
+      ]
+      assert.equal storedMatch(db).git_repo_root, world.home
+
+  'Capture outside any repository': ->
+    withDatabase (world, db) ->
+      file = world.write 'notes/todo.md', '# Todo\n- call Ada\n'
+      way.addWaypoint { spec: "#{file}:2" }, world.depsWith { run: gitWithoutGh }
+      match = storedMatch db
+      assert.deepEqual [match.git_commit_sha, match.git_branch, match.git_repo_root], ['unknown', 'unknown', null]
+      assert.equal match.repo_relative_file_path, file
+
+  'A file outside the repository keeps its full path': ->
+    withServerFile ({ world, db, file }) ->
+      fake = scriptedGit { IN_A_CHECKOUT('/somewhere/else/demo')..., 'git remote get-url origin': 'git@github.com:acme/demo.git' }
+      way.addWaypoint { spec: "#{file}:5" }, world.depsWith { run: fake.run }
+      match = storedMatch db
+      assert.equal match.repo_relative_file_path, file
+      assert.deepEqual [match.git_repo_root, match.git_commit_sha, match.git_branch],
+        ['acme/demo', '548903b08ca7a7e7cdb9fbbc1b8f957c622e4dc2', 'main']
+
+  'Capture inside this repository': ->
+    withDatabase (world, db) ->
+      way.addWaypoint { spec: 'README.md:1' }, world.depsWith { cwd: REPO, run: gitWithoutGh }
+      match = storedMatch db
+      assert.notEqual match.git_commit_sha, 'unknown'
+      assert.notEqual match.git_branch, 'unknown'
+      assert.equal match.repo_relative_file_path, 'README.md'
+
+  'The first waypoint starts a flow': ->
+    withServerFile ({ world, db }) ->
+      fake = scriptedGit { IN_A_CHECKOUT(world.home)..., 'git remote get-url origin': 'git@github.com:acme/demo.git' }
+      way.addWaypoint { spec: 'src/server.ts:5' }, world.depsWith { run: fake.run }
+      [flow] = db.query 'SELECT * FROM flows'
+      assert.equal flow.name, "New Flow #{world.deps.now().toISOString()}"
+      assert.deepEqual [flow.description, flow.local_only], ['Auto-created flow for match', 0]
+      match = storedMatch db
+      assert.deepEqual [flow.git_repo_root, flow.git_commit_sha, flow.git_branch],
+        [match.git_repo_root, match.git_commit_sha, match.git_branch]
+      [step] = db.query 'SELECT * FROM flow_matches'
+      assert.deepEqual [step.flows_id, step.order_index, step.content_kind, step.matches_id],
+        [flow.id, 0, 'match', match.id]
+
+  'Add to a flow with --flow': ->
+    withServerFile ({ db, add }) ->
+      addFlow db, { id: BOOT, name: 'Server boot path', updated_at: '2026-11-26 14:58:21' }
+      addNoteSteps db, BOOT, 3, 2
+      add { spec: 'src/server.ts:9', flow: BOOT }
+      step = db.get 'SELECT * FROM flow_matches WHERE matches_id IS NOT NULL'
+      # Three steps before, two of them archived: one counts.
+      assert.deepEqual [step.flows_id, step.order_index], [BOOT, 1]
+      assert.equal counts(db).flows, 1
+
+  'Attach a title and a note': ->
+    withServerFile ({ db, add }) ->
+      result = add { spec: 'src/server.ts:5', title: 'Boot', desc: 'Why the server starts here.' }
+      [content] = db.query 'SELECT * FROM step_contents'
+      assert.deepEqual [content.kind, content.title, content.body], ['note', 'Boot', 'Why the server starts here.']
+      [step] = db.query 'SELECT * FROM flow_matches'
+      assert.deepEqual [step.content_kind, step.content_id, step.matches_id], ['note', content.id, storedMatch(db).id]
+      assert.ok result.stdout.endsWith ' title="Boot" desc="Why the server starts here."\n'
+      long = 'x'.repeat 61
+      cut = add { spec: 'src/server.ts:6', desc: long }
+      assert.ok cut.stdout.endsWith " desc=\"#{'x'.repeat 60}…\"\n"
+      assert.equal db.get('SELECT body FROM step_contents WHERE title IS NULL').body, long
+
+  'Capture the same line twice': ->
+    withServerFile ({ db, add }) ->
+      hash = (result) -> /^Saved match ([0-9a-f]{32}) /.exec(result.stdout)[1]
+      first = add { spec: 'src/server.ts:5' }
+      db.run "UPDATE matches SET grep_meta = NULL, line_no = 99, updated_at = '2020-01-01 00:00:00'"
+      second = add { spec: 'src/server.ts:5' }
+      assert.equal hash(second), hash(first)
+      match = storedMatch db
+      assert.equal match.line_no, 5
+      assert.deepEqual match.meta.context_lines, TEN_LINES[1..7]
+      assert.notEqual match.updated_at, '2020-01-01 00:00:00'
+      steps = db.query 'SELECT flows_id, matches_id FROM flow_matches'
+      assert.deepEqual (step.matches_id for step in steps), [match.id, match.id]
+      assert.notEqual steps[0].flows_id, steps[1].flows_id
+      assert.equal counts(db).flows, 2
+
+  'Keep a new flow local with --local-only': ->
+    withServerFile ({ db, add }) ->
+      add { spec: 'src/server.ts:5', localOnly: yes }
+      [flow] = db.query 'SELECT id, local_only FROM flows'
+      assert.equal flow.local_only, 1
+      addFlow db, { id: BOOT, name: 'Server boot path', updated_at: '2026-11-26 14:58:21' }
+      add { spec: 'src/server.ts:6', flow: BOOT, localOnly: yes }
+      assert.equal counts(db).flows, 2
+      assert.equal db.get('SELECT local_only FROM flows WHERE id = ?', [BOOT]).local_only, 0
+
+  'The saved line names the flow': ->
+    withDatabase (world, db) ->
+      file = world.write 'notes/todo.md', '# Todo\n- call Ada\n'
+      result = way.addWaypoint { spec: "#{file}:2" }, world.depsWith { run: gitWithoutGh }
+      found = /^Saved match ([0-9a-f]{32}) → flow ([0-9a-f-]{36}) \(step ([0-9a-f-]{36})\)\n$/.exec result.stdout
+      assert.ok found, result.stdout
+      # https://nodejs.org/api/crypto.html#cryptocreatehashalgorithm-options
+      wanted = crypto.createHash('sha256').update("- call Ada|#{file}|unknown").digest('hex')[...32]
+      assert.equal found[1], wanted
+      assert.equal found[2], db.get('SELECT id FROM flows').id
+      assert.equal found[3], db.get('SELECT id FROM flow_matches').id
+      assert.equal result.code, undefined
+
+# ── Export a flow ────────────────────────────────────────────────────────
+
+COMMIT = '548903b08ca7a7e7cdb9fbbc1b8f957c622e4dc2'
 # A step as `way add src/server.ts:5` stores it: line 5 and three either side.
 LINE_FIVE =
   text: TEN_LINES[4]

@@ -29,7 +29,7 @@ FILES =
 # While stories are still moving into the big file, bin/way only knows some
 # commands. A step is checked once its command is in this list. An explicit
 # WAY_CMD names a complete build, so then every step is checked.
-COMMANDS_IN = ['cli', 'sync', 'init', 'list', 'show', 'export', 'rename']
+COMMANDS_IN = ['cli', 'sync', 'init', 'list', 'show', 'export', 'rename', 'add']
 ALL = ['cli', 'sync', 'init', 'list', 'show', 'export', 'rename', 'add']
 commandsIn = if process.env.WAY_CMD or RECORD then ALL else COMMANDS_IN
 
