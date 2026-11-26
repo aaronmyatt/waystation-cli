@@ -388,6 +388,33 @@ toIso8601 = (stamp) ->
   parsed = new Date candidate
   if Number.isNaN parsed.getTime() then stamp else parsed.toISOString()
 
+# Feature: Rename a flow
+#
+# A flow made by `way add` is named after the moment it was made. Renaming
+# gives it a name it can be found by. The id must be the flow's whole id:
+# unlike show and export, a part of the name is not looked for.
+
+# Scenario: No id given
+# Scenario: No new name given
+# Scenario: A name of several words needs no quotes
+# The edge joins every word after the id with single spaces.
+renameFlow = (input, deps) ->
+  throw new Error 'rename: missing <flowId> argument' unless input.id
+  throw new Error 'rename: missing <newTitle> argument' unless input.name
+  storeFlowName openDb(deps), input.id, input.name
+  { stdout: "Renamed flow #{input.id} → \"#{input.name}\"\n" }
+
+# Scenario: Rename a flow
+# Scenario: No flow has that id
+# The flow is looked for first: an UPDATE that matches nothing is not an
+# error to SQLite, and the user would be left wondering. The time of the
+# change is stored, which moves the flow to the top of `way list`.
+storeFlowName = (db, id, name) ->
+  flow = db.get 'SELECT id FROM flows WHERE id = ? AND archived = 0', [id]
+  throw new Error "Flow not found: #{id}" unless flow
+  db.run "UPDATE flows SET name = ?, updated_at = datetime('now') WHERE id = ?", [name, id]
+  return
+
 # Feature: Set up the database
 #
 # `way init` makes the folder and the file, lays down the tables, and brings
@@ -585,6 +612,7 @@ module.exports = {
   toFlowView, toStepView, rangeEnd, stepUrl, contextMeta, readContext, splitLines
   parseBlocks, fencedCode, listItem, isSafeHref, parseInline, inlineSpan
   listFlows, getFlowsWithCounts, flowsTable, plainRows, withIsoTimes, toIso8601
+  renameFlow, storeFlowName
   setUpDatabase, resolvePaths, ensureStorageDir, createTimestampedBackup, cleanupOldBackups
   removeBackup, addFlowsColumnIfMissing, ensureLocalOnlyColumn, ensureSyncedAtColumn
   cleanupOrphanedFlowMatches, ensureSqlite3Available, openAndApplySchema

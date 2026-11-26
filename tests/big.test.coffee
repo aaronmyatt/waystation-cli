@@ -23,7 +23,7 @@ assert = require 'node:assert/strict'
 way = require '../src/big'
 sqlite = require '../src/sqlite'
 { scenarios } = require './support/features'
-{ withWorld, recordingLogger } = require './support/world'
+{ withWorld, recordingLogger, runWay } = require './support/world'
 
 # The files in a folder whose names mark them as backups.
 backupsIn = (dir) -> (name for name in fs.readdirSync(dir) when /-backup-\d+\.db$/.test name).sort()
@@ -451,6 +451,53 @@ scenarios 'List flows',
       assert.equal plainUpdated(world), 'not a date'
       assert.ok not way.listFlows({}, world.deps).stdout.includes 'Invalid Date'
       assert.equal way.toIso8601('not a date'), 'not a date'
+
+# ── Rename a flow ────────────────────────────────────────────────────────
+
+nameOf = (db, id) -> db.get('SELECT name FROM flows WHERE id = ?', [id]).name
+
+scenarios 'Rename a flow',
+  'Rename a flow': ->
+    withDatabase (world, db) ->
+      addFlow db, { id: BOOT, name: 'New Flow 2026-11-26T14:58:12.399Z', updated_at: '2020-01-01 00:00:00' }
+      addFlow db, { id: 'other', name: 'Other', updated_at: '2021-01-01 00:00:00' }
+      result = way.renameFlow { id: BOOT, name: 'Server boot path' }, world.deps
+      assert.deepEqual result, { stdout: "Renamed flow #{BOOT} → \"Server boot path\"\n" }
+      assert.equal nameOf(db, BOOT), 'Server boot path'
+      # Its time is now, so it leads the list.
+      stored = db.get('SELECT updated_at FROM flows WHERE id = ?', [BOOT]).updated_at
+      assert.ok Math.abs(Date.parse("#{stored.replace ' ', 'T'}Z") - Date.now()) < 60000
+      assert.match way.listFlows({ plain: yes }, world.deps).stdout, new RegExp "^#{BOOT}\t"
+
+  'A name of several words needs no quotes': ->
+    withWorld (world) ->
+      # The joining is done at the edge, so this one runs the real program.
+      env = { HOME: world.home }
+      runWay ['init'], { env }
+      addFlow world.db(), { id: BOOT, name: 'Old', updated_at: '2020-01-01 00:00:00' }
+      result = runWay ['rename', BOOT, 'Server', 'boot', 'path'], { env }
+      assert.deepEqual result, { code: 0, stdout: "Renamed flow #{BOOT} → \"Server boot path\"\n", stderr: '' }
+      assert.equal nameOf(world.db(), BOOT), 'Server boot path'
+
+  'No flow has that id': ->
+    withDatabase (world, db) ->
+      addFlow db, { id: BOOT, name: 'Server boot path', updated_at: '2020-01-01 00:00:00' }
+      addFlow db, { id: 'gone', name: 'Archived', updated_at: '2020-01-01 00:00:00', archived: 1 }
+      assert.throws (-> way.renameFlow { id: 'boot', name: 'Startup' }, world.deps), { message: 'Flow not found: boot' }
+      assert.throws (-> way.renameFlow { id: 'gone', name: 'Startup' }, world.deps), { message: 'Flow not found: gone' }
+      assert.deepEqual [nameOf(db, BOOT), nameOf(db, 'gone')], ['Server boot path', 'Archived']
+
+  'No id given': ->
+    withDatabase (world, db) ->
+      addFlow db, { id: BOOT, name: 'Server boot path', updated_at: '2020-01-01 00:00:00' }
+      assert.throws (-> way.renameFlow { name: '' }, world.deps), { message: 'rename: missing <flowId> argument' }
+      assert.equal nameOf(db, BOOT), 'Server boot path'
+
+  'No new name given': ->
+    withDatabase (world, db) ->
+      addFlow db, { id: BOOT, name: 'Server boot path', updated_at: '2020-01-01 00:00:00' }
+      assert.throws (-> way.renameFlow { id: BOOT, name: '' }, world.deps), { message: 'rename: missing <newTitle> argument' }
+      assert.equal nameOf(db, BOOT), 'Server boot path'
 
 # ── Set up the database ──────────────────────────────────────────────────
 
