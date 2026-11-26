@@ -1,0 +1,32 @@
+# Run the tests on every push and pull request.
+#
+# The suite needs Node, git and the `sqlite3` program. Tests that need
+# typst, marp or a browser skip themselves when those are not installed.
+#
+# Ref: https://docs.github.com/en/actions/writing-workflows/workflow-syntax-for-github-actions
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      # Ref: https://github.com/actions/checkout
+      - uses: actions/checkout@v4
+
+      # Ref: https://github.com/actions/setup-node
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+
+      # `way` drives the sqlite3 program; the runner image may not have it.
+      - run: sudo apt-get update && sudo apt-get install -y sqlite3
+
+      - run: npm ci
+
+      - run: npm test

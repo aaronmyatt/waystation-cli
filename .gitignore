@@ -1,7 +1,3 @@
-# Deno
-.deno/
-deno.lock
-
 # Test artifacts
 /tmp/
 *.db

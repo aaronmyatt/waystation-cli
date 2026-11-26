@@ -36,10 +36,11 @@ ADJACENT_FILES = [
   path.join ROOT, 'src', 'sqlite.coffee'
 ]
 
-# While stories are still moving into the big file, a story with no section
-# is counted, not failed, and a scenario with no test is a todo. The cutover
-# flips this to `no`; from then on both are failures.
-STORIES_STILL_MOVING_IN = yes
+# Every story is in the big file, so a story with no section fails the sync
+# check and a scenario with no test fails the run. Set this to `yes` only
+# while moving a batch of stories in: then the missing ones are counted and
+# shown as todos instead.
+STORIES_STILL_MOVING_IN = no
 
 # ── The stories ──────────────────────────────────────────────────────────
 

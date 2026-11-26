@@ -121,9 +121,6 @@ makeSandbox = ->
     GIT_COMMITTER_NAME: 'Golden'
     GIT_COMMITTER_EMAIL: 'golden@example.com'
     GIT_COMMITTER_DATE: '2026-01-01T00:00:00Z'
-  # Deno keeps its module cache under HOME unless told otherwise; without
-  # this the recorded build would download its dependencies again.
-  env.DENO_DIR = process.env.DENO_DIR if process.env.DENO_DIR
   demo = path.join dirs.work, 'demo'
   for file, text of FIXTURE_FILES
     fs.mkdirSync path.dirname(path.join demo, file), { recursive: yes }

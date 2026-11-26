@@ -47,7 +47,7 @@ describe 'The stories and the big file agree', ->
     return unless big and helpers
     share = helpers / big
     console.log "helpers are #{Math.round share * 100}% of the big file (#{helpers} of #{big} code lines)"
-    # While stories are moving in the big file is still small, so only report.
+    # While a batch of stories is moving in, the big file lags; only report.
     return if support.STORIES_STILL_MOVING_IN
     assert.ok share <= 0.5, "src/big_helpers.coffee is #{Math.round share * 100}% of src/big.coffee"
 
