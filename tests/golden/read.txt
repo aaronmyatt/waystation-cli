@@ -1,0 +1,2997 @@
+### step: list
+$ way list
+exit: 0
+### stdout
+ID                                    NAME                               STEPS  UPDATED
+---------------------------------------------------------------------------------------
+flow-odd-time                         odd timestamp                      0      not a date
+flow-iso                              iso stamped                        0      2026-04-07T13:33:26.423Z
+flow-twin-alpha                       twin alpha                         0      2026-03-02T09:00:00.000Z
+flow-twin-beta                        twin beta                          0      2026-03-01T09:00:00.000Z
+flow-empty                            empty flow                         0      2026-02-01T05:00:00.000Z
+flow-old-formats                      old formats                        6      2026-02-01T04:00:00.000Z
+00000000-0000-4000-8000-000000000003  New Flow 2026-01-01T00:00:03.000Z  2      2026-02-01T03:00:00.000Z
+00000000-0000-4000-8000-000000000002  line endings on windows            1      2026-02-01T02:00:00.000Z
+00000000-0000-4000-8000-000000000001  server-start-up                    5      2026-02-01T01:00:00.000Z
+flow-no-time                          no timestamp                       0      
+
+### stderr
+
+### step: list-plain
+$ way list --plain
+exit: 0
+### stdout
+flow-odd-time	odd timestamp	0	not a date
+flow-iso	iso stamped	0	2026-04-07T13:33:26.423Z
+flow-twin-alpha	twin alpha	0	2026-03-02T09:00:00.000Z
+flow-twin-beta	twin beta	0	2026-03-01T09:00:00.000Z
+flow-empty	empty flow	0	2026-02-01T05:00:00.000Z
+flow-old-formats	old formats	6	2026-02-01T04:00:00.000Z
+00000000-0000-4000-8000-000000000003	New Flow 2026-01-01T00:00:03.000Z	2	2026-02-01T03:00:00.000Z
+00000000-0000-4000-8000-000000000002	line endings on windows	1	2026-02-01T02:00:00.000Z
+00000000-0000-4000-8000-000000000001	server-start-up	5	2026-02-01T01:00:00.000Z
+flow-no-time	no timestamp	0	
+
+### stderr
+
+### step: list-json
+$ way list --json
+exit: 0
+### stdout
+[
+  {
+    "id": "flow-odd-time",
+    "name": "odd timestamp",
+    "description": null,
+    "git_repo_root": null,
+    "git_commit_sha": null,
+    "git_branch": null,
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "2026-01-01T00:11:00.000Z",
+    "updated_at": "not a date",
+    "archived": 0,
+    "local_only": 0,
+    "synced_at": null,
+    "matchCount": 0
+  },
+  {
+    "id": "flow-iso",
+    "name": "iso stamped",
+    "description": null,
+    "git_repo_root": null,
+    "git_commit_sha": null,
+    "git_branch": null,
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "2026-01-01T00:09:00.000Z",
+    "updated_at": "2026-04-07T13:33:26.423Z",
+    "archived": 0,
+    "local_only": 0,
+    "synced_at": null,
+    "matchCount": 0
+  },
+  {
+    "id": "flow-twin-alpha",
+    "name": "twin alpha",
+    "description": null,
+    "git_repo_root": null,
+    "git_commit_sha": null,
+    "git_branch": null,
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "2026-01-01T00:07:00.000Z",
+    "updated_at": "2026-03-02T09:00:00.000Z",
+    "archived": 0,
+    "local_only": 0,
+    "synced_at": null,
+    "matchCount": 0
+  },
+  {
+    "id": "flow-twin-beta",
+    "name": "twin beta",
+    "description": null,
+    "git_repo_root": null,
+    "git_commit_sha": null,
+    "git_branch": null,
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "2026-01-01T00:08:00.000Z",
+    "updated_at": "2026-03-01T09:00:00.000Z",
+    "archived": 0,
+    "local_only": 1,
+    "synced_at": null,
+    "matchCount": 0
+  },
+  {
+    "id": "flow-empty",
+    "name": "empty flow",
+    "description": "",
+    "git_repo_root": null,
+    "git_commit_sha": null,
+    "git_branch": null,
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "2026-01-01T00:05:00.000Z",
+    "updated_at": "2026-02-01T05:00:00.000Z",
+    "archived": 0,
+    "local_only": 0,
+    "synced_at": null,
+    "matchCount": 0
+  },
+  {
+    "id": "flow-old-formats",
+    "name": "old formats",
+    "description": "Steps written by **older** versions, with a [link](https://example.com).",
+    "git_repo_root": "acme/old",
+    "git_commit_sha": "abc1234",
+    "git_branch": "main",
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "2026-01-01T00:04:00.000Z",
+    "updated_at": "2026-02-01T04:00:00.000Z",
+    "archived": 0,
+    "local_only": 0,
+    "synced_at": null,
+    "matchCount": 6
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000003",
+    "name": "New Flow 2026-01-01T00:00:03.000Z",
+    "description": "Auto-created flow for match",
+    "git_repo_root": null,
+    "git_commit_sha": "unknown",
+    "git_branch": "unknown",
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "2026-01-01T00:03:00.000Z",
+    "updated_at": "2026-02-01T03:00:00.000Z",
+    "archived": 0,
+    "local_only": 0,
+    "synced_at": null,
+    "matchCount": 2
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "name": "line endings on windows",
+    "description": "Auto-created flow for match",
+    "git_repo_root": "acme/demo",
+    "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+    "git_branch": "main",
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "2026-01-01T00:02:00.000Z",
+    "updated_at": "2026-02-01T02:00:00.000Z",
+    "archived": 0,
+    "local_only": 1,
+    "synced_at": null,
+    "matchCount": 1
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "name": "server-start-up",
+    "description": "Auto-created flow for match",
+    "git_repo_root": "acme/demo",
+    "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+    "git_branch": "main",
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "2026-01-01T00:01:00.000Z",
+    "updated_at": "2026-02-01T01:00:00.000Z",
+    "archived": 0,
+    "local_only": 0,
+    "synced_at": null,
+    "matchCount": 5
+  },
+  {
+    "id": "flow-no-time",
+    "name": "no timestamp",
+    "description": null,
+    "git_repo_root": null,
+    "git_commit_sha": null,
+    "git_branch": null,
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "2026-01-01T00:10:00.000Z",
+    "updated_at": "",
+    "archived": 0,
+    "local_only": 0,
+    "synced_at": null,
+    "matchCount": 0
+  }
+]
+
+### stderr
+
+### step: list-json-and-plain
+$ way list --json --plain
+exit: 0
+### stdout
+[
+  {
+    "id": "flow-odd-time",
+    "name": "odd timestamp",
+    "description": null,
+    "git_repo_root": null,
+    "git_commit_sha": null,
+    "git_branch": null,
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "2026-01-01T00:11:00.000Z",
+    "updated_at": "not a date",
+    "archived": 0,
+    "local_only": 0,
+    "synced_at": null,
+    "matchCount": 0
+  },
+  {
+    "id": "flow-iso",
+    "name": "iso stamped",
+    "description": null,
+    "git_repo_root": null,
+    "git_commit_sha": null,
+    "git_branch": null,
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "2026-01-01T00:09:00.000Z",
+    "updated_at": "2026-04-07T13:33:26.423Z",
+    "archived": 0,
+    "local_only": 0,
+    "synced_at": null,
+    "matchCount": 0
+  },
+  {
+    "id": "flow-twin-alpha",
+    "name": "twin alpha",
+    "description": null,
+    "git_repo_root": null,
+    "git_commit_sha": null,
+    "git_branch": null,
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "2026-01-01T00:07:00.000Z",
+    "updated_at": "2026-03-02T09:00:00.000Z",
+    "archived": 0,
+    "local_only": 0,
+    "synced_at": null,
+    "matchCount": 0
+  },
+  {
+    "id": "flow-twin-beta",
+    "name": "twin beta",
+    "description": null,
+    "git_repo_root": null,
+    "git_commit_sha": null,
+    "git_branch": null,
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "2026-01-01T00:08:00.000Z",
+    "updated_at": "2026-03-01T09:00:00.000Z",
+    "archived": 0,
+    "local_only": 1,
+    "synced_at": null,
+    "matchCount": 0
+  },
+  {
+    "id": "flow-empty",
+    "name": "empty flow",
+    "description": "",
+    "git_repo_root": null,
+    "git_commit_sha": null,
+    "git_branch": null,
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "2026-01-01T00:05:00.000Z",
+    "updated_at": "2026-02-01T05:00:00.000Z",
+    "archived": 0,
+    "local_only": 0,
+    "synced_at": null,
+    "matchCount": 0
+  },
+  {
+    "id": "flow-old-formats",
+    "name": "old formats",
+    "description": "Steps written by **older** versions, with a [link](https://example.com).",
+    "git_repo_root": "acme/old",
+    "git_commit_sha": "abc1234",
+    "git_branch": "main",
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "2026-01-01T00:04:00.000Z",
+    "updated_at": "2026-02-01T04:00:00.000Z",
+    "archived": 0,
+    "local_only": 0,
+    "synced_at": null,
+    "matchCount": 6
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000003",
+    "name": "New Flow 2026-01-01T00:00:03.000Z",
+    "description": "Auto-created flow for match",
+    "git_repo_root": null,
+    "git_commit_sha": "unknown",
+    "git_branch": "unknown",
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "2026-01-01T00:03:00.000Z",
+    "updated_at": "2026-02-01T03:00:00.000Z",
+    "archived": 0,
+    "local_only": 0,
+    "synced_at": null,
+    "matchCount": 2
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000002",
+    "name": "line endings on windows",
+    "description": "Auto-created flow for match",
+    "git_repo_root": "acme/demo",
+    "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+    "git_branch": "main",
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "2026-01-01T00:02:00.000Z",
+    "updated_at": "2026-02-01T02:00:00.000Z",
+    "archived": 0,
+    "local_only": 1,
+    "synced_at": null,
+    "matchCount": 1
+  },
+  {
+    "id": "00000000-0000-4000-8000-000000000001",
+    "name": "server-start-up",
+    "description": "Auto-created flow for match",
+    "git_repo_root": "acme/demo",
+    "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+    "git_branch": "main",
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "2026-01-01T00:01:00.000Z",
+    "updated_at": "2026-02-01T01:00:00.000Z",
+    "archived": 0,
+    "local_only": 0,
+    "synced_at": null,
+    "matchCount": 5
+  },
+  {
+    "id": "flow-no-time",
+    "name": "no timestamp",
+    "description": null,
+    "git_repo_root": null,
+    "git_commit_sha": null,
+    "git_branch": null,
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "2026-01-01T00:10:00.000Z",
+    "updated_at": "",
+    "archived": 0,
+    "local_only": 0,
+    "synced_at": null,
+    "matchCount": 0
+  }
+]
+
+### stderr
+
+### step: show-by-id
+$ way show $ID_SERVER_START_UP
+exit: 0
+### stdout
+[glow -]
+# server-start-up
+
+> Auto-created flow for match
+
+## Step 1
+
+src/server.ts +5
+```typescript
+   2: 
+   3: const PORT = 8080;
+   4: 
+   5: export function handle(req: Request): Response {
+   6:   const url = new URL(req.url);
+   7:   const isHealth = url.pathname === '/health' ? true : false;
+   8:   if (isHealth) return new Response("it's alive");
+```
+
+
+## Step 2
+
+src/server.ts +1
+```typescript
+   1: import { createServer } from 'node:http';
+   2: 
+   3: const PORT = 8080;
+   4: 
+```
+
+
+## Last line
+
+why: the server only starts listening once every handler above is in place, so this is last
+
+src/server.ts +12
+```typescript
+   9:   return new Response('not found', { status: 404 });
+   10: }
+   11: 
+   12: createServer(handle).listen(PORT);
+   13: 
+```
+
+
+## A range
+
+lib/tool.py +2
+```python
+   2: def greet(name):
+   3:     """Say héllo — with an em dash."""
+   4:     return f"héllo, {name}"
+```
+
+
+## Step 5
+
+src/server.ts +5
+```typescript
+   2: 
+   3: const PORT = 8080;
+   4: 
+   5: export function handle(req: Request): Response {
+   6:   const url = new URL(req.url);
+   7:   const isHealth = url.pathname === '/health' ? true : false;
+   8:   if (isHealth) return new Response("it's alive");
+```
+
+
+### stderr
+
+### step: show-by-part-of-name
+$ way show start-up
+exit: 0
+### stdout
+[glow -]
+# server-start-up
+
+> Auto-created flow for match
+
+## Step 1
+
+src/server.ts +5
+```typescript
+   2: 
+   3: const PORT = 8080;
+   4: 
+   5: export function handle(req: Request): Response {
+   6:   const url = new URL(req.url);
+   7:   const isHealth = url.pathname === '/health' ? true : false;
+   8:   if (isHealth) return new Response("it's alive");
+```
+
+
+## Step 2
+
+src/server.ts +1
+```typescript
+   1: import { createServer } from 'node:http';
+   2: 
+   3: const PORT = 8080;
+   4: 
+```
+
+
+## Last line
+
+why: the server only starts listening once every handler above is in place, so this is last
+
+src/server.ts +12
+```typescript
+   9:   return new Response('not found', { status: 404 });
+   10: }
+   11: 
+   12: createServer(handle).listen(PORT);
+   13: 
+```
+
+
+## A range
+
+lib/tool.py +2
+```python
+   2: def greet(name):
+   3:     """Say héllo — with an em dash."""
+   4:     return f"héllo, {name}"
+```
+
+
+## Step 5
+
+src/server.ts +5
+```typescript
+   2: 
+   3: const PORT = 8080;
+   4: 
+   5: export function handle(req: Request): Response {
+   6:   const url = new URL(req.url);
+   7:   const isHealth = url.pathname === '/health' ? true : false;
+   8:   if (isHealth) return new Response("it's alive");
+```
+
+
+### stderr
+
+### step: show-newest-of-two
+$ way show twin --raw
+exit: 0
+### stdout
+# twin alpha
+  id: flow-twin-alpha
+  updated_at: 2026-03-02 09:00:00
+
+Steps (0):
+
+### stderr
+
+### step: show-archived
+$ way show server-archived
+exit: 1
+### stdout
+
+### stderr
+Error: No flow found matching "server-archived"
+
+### step: show-no-match
+$ way show nope
+exit: 1
+### stdout
+
+### stderr
+Error: No flow found matching "nope"
+
+### step: show-no-flow-named
+$ way show
+exit: 1
+### stdout
+
+### stderr
+Error: show: missing <flowId> argument
+
+### step: show-json
+$ way show $ID_SERVER_START_UP --json
+exit: 0
+### stdout
+{
+  "flow": {
+    "name": "server-start-up",
+    "id": "00000000-0000-4000-8000-000000000001",
+    "description": "Auto-created flow for match",
+    "git_repo_root": "acme/demo",
+    "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+    "git_branch": "main",
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "2026-01-01 00:01:00",
+    "updated_at": "2026-02-01 01:00:00",
+    "archived": 0,
+    "local_only": 0,
+    "synced_at": null
+  },
+  "matches": [
+    {
+      "flow_match_id": "00000000-0000-4000-8000-000000000004",
+      "flows_id": "00000000-0000-4000-8000-000000000001",
+      "matches_id": "00000000000000000000000000000001",
+      "order_index": 0,
+      "content_kind": "match",
+      "content_id": "00000000000000000000000000000001",
+      "updated_at": "2026-02-01 01:00:00",
+      "match": {
+        "id": "00000000000000000000000000000001",
+        "line": "export function handle(req: Request): Response {",
+        "file_path": "/golden/work/demo/src/server.ts",
+        "repo_relative_file_path": "src/server.ts",
+        "file_name": "server.ts",
+        "line_no": 5,
+        "grep_meta": "{\"context_lines\":[\"\",\"const PORT = 8080;\",\"\",\"export function handle(req: Request): Response {\",\"  const url = new URL(req.url);\",\"  const isHealth = url.pathname === '/health' ? true : false;\",\"  if (isHealth) return new Response(\\\"it's alive\\\");\"],\"context_start_line\":2,\"matched_index_in_context\":3,\"language\":\"typescript\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+        "git_branch": "main"
+      }
+    },
+    {
+      "flow_match_id": "00000000-0000-4000-8000-000000000005",
+      "flows_id": "00000000-0000-4000-8000-000000000001",
+      "matches_id": "00000000000000000000000000000002",
+      "order_index": 1,
+      "content_kind": "match",
+      "content_id": "00000000000000000000000000000002",
+      "updated_at": "2026-02-01 02:00:00",
+      "match": {
+        "id": "00000000000000000000000000000002",
+        "line": "import { createServer } from 'node:http';",
+        "file_path": "/golden/work/demo/src/server.ts",
+        "repo_relative_file_path": "src/server.ts",
+        "file_name": "server.ts",
+        "line_no": 1,
+        "grep_meta": "{\"context_lines\":[\"import { createServer } from 'node:http';\",\"\",\"const PORT = 8080;\",\"\"],\"context_start_line\":1,\"matched_index_in_context\":0,\"language\":\"typescript\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+        "git_branch": "main"
+      }
+    },
+    {
+      "flow_match_id": "00000000-0000-4000-8000-000000000006",
+      "flows_id": "00000000-0000-4000-8000-000000000001",
+      "matches_id": "00000000000000000000000000000003",
+      "order_index": 2,
+      "content_kind": "note",
+      "content_id": "00000000-0000-4000-8000-000000000007",
+      "updated_at": "2026-02-01 03:00:00",
+      "match": {
+        "id": "00000000000000000000000000000003",
+        "line": "createServer(handle).listen(PORT);",
+        "file_path": "/golden/work/demo/src/server.ts",
+        "repo_relative_file_path": "src/server.ts",
+        "file_name": "server.ts",
+        "line_no": 12,
+        "grep_meta": "{\"context_lines\":[\"  return new Response('not found', { status: 404 });\",\"}\",\"\",\"createServer(handle).listen(PORT);\",\"\"],\"context_start_line\":9,\"matched_index_in_context\":3,\"language\":\"typescript\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+        "git_branch": "main"
+      },
+      "step_content": {
+        "id": "00000000-0000-4000-8000-000000000007",
+        "title": "Last line",
+        "body": "why: the server only starts listening once every handler above is in place, so this is last",
+        "file_path": null
+      }
+    },
+    {
+      "flow_match_id": "00000000-0000-4000-8000-000000000008",
+      "flows_id": "00000000-0000-4000-8000-000000000001",
+      "matches_id": "00000000000000000000000000000004",
+      "order_index": 3,
+      "content_kind": "note",
+      "content_id": "00000000-0000-4000-8000-000000000009",
+      "updated_at": "2026-02-01 04:00:00",
+      "match": {
+        "id": "00000000000000000000000000000004",
+        "line": "def greet(name):\n    \"\"\"Say héllo — with an em dash.\"\"\"\n    return f\"héllo, {name}\"",
+        "file_path": "/golden/work/demo/lib/tool.py",
+        "repo_relative_file_path": "lib/tool.py",
+        "file_name": "tool.py",
+        "line_no": 2,
+        "grep_meta": "{\"context_lines\":[\"def greet(name):\",\"    \\\"\\\"\\\"Say héllo — with an em dash.\\\"\\\"\\\"\",\"    return f\\\"héllo, {name}\\\"\"],\"context_start_line\":2,\"matched_index_in_context\":0,\"language\":\"python\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+        "git_branch": "main"
+      },
+      "step_content": {
+        "id": "00000000-0000-4000-8000-000000000009",
+        "title": "A range",
+        "body": null,
+        "file_path": null
+      }
+    },
+    {
+      "flow_match_id": "00000000-0000-4000-8000-000000000010",
+      "flows_id": "00000000-0000-4000-8000-000000000001",
+      "matches_id": "00000000000000000000000000000001",
+      "order_index": 4,
+      "content_kind": "match",
+      "content_id": "00000000000000000000000000000001",
+      "updated_at": "2026-02-01 05:00:00",
+      "match": {
+        "id": "00000000000000000000000000000001",
+        "line": "export function handle(req: Request): Response {",
+        "file_path": "/golden/work/demo/src/server.ts",
+        "repo_relative_file_path": "src/server.ts",
+        "file_name": "server.ts",
+        "line_no": 5,
+        "grep_meta": "{\"context_lines\":[\"\",\"const PORT = 8080;\",\"\",\"export function handle(req: Request): Response {\",\"  const url = new URL(req.url);\",\"  const isHealth = url.pathname === '/health' ? true : false;\",\"  if (isHealth) return new Response(\\\"it's alive\\\");\"],\"context_start_line\":2,\"matched_index_in_context\":3,\"language\":\"typescript\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+        "git_branch": "main"
+      }
+    }
+  ]
+}
+
+### stderr
+
+### step: show-raw
+$ way show $ID_SERVER_START_UP --raw
+exit: 0
+### stdout
+# server-start-up
+  id: 00000000-0000-4000-8000-000000000001
+  description: Auto-created flow for match
+  updated_at: 2026-02-01 01:00:00
+
+Steps (5):
+  1. [match] /golden/work/demo/src/server.ts:5
+  2. [match] /golden/work/demo/src/server.ts:1
+  3. [note] Last line
+  4. [note] A range
+  5. [match] /golden/work/demo/src/server.ts:5
+
+### stderr
+
+### step: show-json-and-raw
+$ way show $ID_SERVER_START_UP --json --raw
+exit: 0
+### stdout
+{
+  "flow": {
+    "name": "server-start-up",
+    "id": "00000000-0000-4000-8000-000000000001",
+    "description": "Auto-created flow for match",
+    "git_repo_root": "acme/demo",
+    "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+    "git_branch": "main",
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "2026-01-01 00:01:00",
+    "updated_at": "2026-02-01 01:00:00",
+    "archived": 0,
+    "local_only": 0,
+    "synced_at": null
+  },
+  "matches": [
+    {
+      "flow_match_id": "00000000-0000-4000-8000-000000000004",
+      "flows_id": "00000000-0000-4000-8000-000000000001",
+      "matches_id": "00000000000000000000000000000001",
+      "order_index": 0,
+      "content_kind": "match",
+      "content_id": "00000000000000000000000000000001",
+      "updated_at": "2026-02-01 01:00:00",
+      "match": {
+        "id": "00000000000000000000000000000001",
+        "line": "export function handle(req: Request): Response {",
+        "file_path": "/golden/work/demo/src/server.ts",
+        "repo_relative_file_path": "src/server.ts",
+        "file_name": "server.ts",
+        "line_no": 5,
+        "grep_meta": "{\"context_lines\":[\"\",\"const PORT = 8080;\",\"\",\"export function handle(req: Request): Response {\",\"  const url = new URL(req.url);\",\"  const isHealth = url.pathname === '/health' ? true : false;\",\"  if (isHealth) return new Response(\\\"it's alive\\\");\"],\"context_start_line\":2,\"matched_index_in_context\":3,\"language\":\"typescript\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+        "git_branch": "main"
+      }
+    },
+    {
+      "flow_match_id": "00000000-0000-4000-8000-000000000005",
+      "flows_id": "00000000-0000-4000-8000-000000000001",
+      "matches_id": "00000000000000000000000000000002",
+      "order_index": 1,
+      "content_kind": "match",
+      "content_id": "00000000000000000000000000000002",
+      "updated_at": "2026-02-01 02:00:00",
+      "match": {
+        "id": "00000000000000000000000000000002",
+        "line": "import { createServer } from 'node:http';",
+        "file_path": "/golden/work/demo/src/server.ts",
+        "repo_relative_file_path": "src/server.ts",
+        "file_name": "server.ts",
+        "line_no": 1,
+        "grep_meta": "{\"context_lines\":[\"import { createServer } from 'node:http';\",\"\",\"const PORT = 8080;\",\"\"],\"context_start_line\":1,\"matched_index_in_context\":0,\"language\":\"typescript\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+        "git_branch": "main"
+      }
+    },
+    {
+      "flow_match_id": "00000000-0000-4000-8000-000000000006",
+      "flows_id": "00000000-0000-4000-8000-000000000001",
+      "matches_id": "00000000000000000000000000000003",
+      "order_index": 2,
+      "content_kind": "note",
+      "content_id": "00000000-0000-4000-8000-000000000007",
+      "updated_at": "2026-02-01 03:00:00",
+      "match": {
+        "id": "00000000000000000000000000000003",
+        "line": "createServer(handle).listen(PORT);",
+        "file_path": "/golden/work/demo/src/server.ts",
+        "repo_relative_file_path": "src/server.ts",
+        "file_name": "server.ts",
+        "line_no": 12,
+        "grep_meta": "{\"context_lines\":[\"  return new Response('not found', { status: 404 });\",\"}\",\"\",\"createServer(handle).listen(PORT);\",\"\"],\"context_start_line\":9,\"matched_index_in_context\":3,\"language\":\"typescript\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+        "git_branch": "main"
+      },
+      "step_content": {
+        "id": "00000000-0000-4000-8000-000000000007",
+        "title": "Last line",
+        "body": "why: the server only starts listening once every handler above is in place, so this is last",
+        "file_path": null
+      }
+    },
+    {
+      "flow_match_id": "00000000-0000-4000-8000-000000000008",
+      "flows_id": "00000000-0000-4000-8000-000000000001",
+      "matches_id": "00000000000000000000000000000004",
+      "order_index": 3,
+      "content_kind": "note",
+      "content_id": "00000000-0000-4000-8000-000000000009",
+      "updated_at": "2026-02-01 04:00:00",
+      "match": {
+        "id": "00000000000000000000000000000004",
+        "line": "def greet(name):\n    \"\"\"Say héllo — with an em dash.\"\"\"\n    return f\"héllo, {name}\"",
+        "file_path": "/golden/work/demo/lib/tool.py",
+        "repo_relative_file_path": "lib/tool.py",
+        "file_name": "tool.py",
+        "line_no": 2,
+        "grep_meta": "{\"context_lines\":[\"def greet(name):\",\"    \\\"\\\"\\\"Say héllo — with an em dash.\\\"\\\"\\\"\",\"    return f\\\"héllo, {name}\\\"\"],\"context_start_line\":2,\"matched_index_in_context\":0,\"language\":\"python\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+        "git_branch": "main"
+      },
+      "step_content": {
+        "id": "00000000-0000-4000-8000-000000000009",
+        "title": "A range",
+        "body": null,
+        "file_path": null
+      }
+    },
+    {
+      "flow_match_id": "00000000-0000-4000-8000-000000000010",
+      "flows_id": "00000000-0000-4000-8000-000000000001",
+      "matches_id": "00000000000000000000000000000001",
+      "order_index": 4,
+      "content_kind": "match",
+      "content_id": "00000000000000000000000000000001",
+      "updated_at": "2026-02-01 05:00:00",
+      "match": {
+        "id": "00000000000000000000000000000001",
+        "line": "export function handle(req: Request): Response {",
+        "file_path": "/golden/work/demo/src/server.ts",
+        "repo_relative_file_path": "src/server.ts",
+        "file_name": "server.ts",
+        "line_no": 5,
+        "grep_meta": "{\"context_lines\":[\"\",\"const PORT = 8080;\",\"\",\"export function handle(req: Request): Response {\",\"  const url = new URL(req.url);\",\"  const isHealth = url.pathname === '/health' ? true : false;\",\"  if (isHealth) return new Response(\\\"it's alive\\\");\"],\"context_start_line\":2,\"matched_index_in_context\":3,\"language\":\"typescript\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+        "git_branch": "main"
+      }
+    }
+  ]
+}
+
+### stderr
+
+### step: show-with-bat
+$ way show $ID_SERVER_START_UP
+exit: 0
+### stdout
+[bat -l md --style=plain --paging=never --wrap=never]
+# server-start-up
+
+> Auto-created flow for match
+
+## Step 1
+
+src/server.ts +5
+```typescript
+   2: 
+   3: const PORT = 8080;
+   4: 
+   5: export function handle(req: Request): Response {
+   6:   const url = new URL(req.url);
+   7:   const isHealth = url.pathname === '/health' ? true : false;
+   8:   if (isHealth) return new Response("it's alive");
+```
+
+
+## Step 2
+
+src/server.ts +1
+```typescript
+   1: import { createServer } from 'node:http';
+   2: 
+   3: const PORT = 8080;
+   4: 
+```
+
+
+## Last line
+
+why: the server only starts listening once every handler above is in place, so this is last
+
+src/server.ts +12
+```typescript
+   9:   return new Response('not found', { status: 404 });
+   10: }
+   11: 
+   12: createServer(handle).listen(PORT);
+   13: 
+```
+
+
+## A range
+
+lib/tool.py +2
+```python
+   2: def greet(name):
+   3:     """Say héllo — with an em dash."""
+   4:     return f"héllo, {name}"
+```
+
+
+## Step 5
+
+src/server.ts +5
+```typescript
+   2: 
+   3: const PORT = 8080;
+   4: 
+   5: export function handle(req: Request): Response {
+   6:   const url = new URL(req.url);
+   7:   const isHealth = url.pathname === '/health' ? true : false;
+   8:   if (isHealth) return new Response("it's alive");
+```
+
+
+### stderr
+
+### step: show-built-in
+$ way show $ID_SERVER_START_UP
+exit: 0
+### stdout
+# server-start-up
+
+    Auto-created flow for match
+
+## Step 1
+
+src/server.ts +5
+
+       2: 
+       3: const PORT = 8080;
+       4: 
+       5: export function handle(req: Request): Response {
+       6:   const url = new URL(req.url);
+       7:   const isHealth = url.pathname === '/health' ? true : false;
+       8:   if (isHealth) return new Response("it's alive");
+
+## Step 2
+
+src/server.ts +1
+
+       1: import { createServer } from 'node:http';
+       2: 
+       3: const PORT = 8080;
+       4: 
+
+## Last line
+
+why: the server only starts listening once every handler above is in place, so this is last
+
+src/server.ts +12
+
+       9:   return new Response('not found', { status: 404 });
+       10: }
+       11: 
+       12: createServer(handle).listen(PORT);
+       13: 
+
+## A range
+
+lib/tool.py +2
+
+       2: def greet(name):
+       3:     """Say héllo — with an em dash."""
+       4:     return f"héllo, {name}"
+
+## Step 5
+
+src/server.ts +5
+
+       2: 
+       3: const PORT = 8080;
+       4: 
+       5: export function handle(req: Request): Response {
+       6:   const url = new URL(req.url);
+       7:   const isHealth = url.pathname === '/health' ? true : false;
+       8:   if (isHealth) return new Response("it's alive");
+
+
+### stderr
+
+### step: show-old-formats
+$ way show old formats
+exit: 0
+### stdout
+[glow -]
+# old formats
+
+> Steps written by **older** versions, with a [link](https://example.com).
+
+## Just a note
+
+A paragraph with `code`, **strong** and *emphasis*,
+wrapped over two lines.
+
+- one
+- two with `code`
+
+1. first
+2. second
+
+```sh
+way list
+```
+
+An [unsafe link](javascript:alert(1)) and a [safe one](https://example.com/a).
+
+## Step 2
+
+> File: old/calc.py
+> Line: 3
+
+```python
+a = 1
+b = 2
+c = 3
+```
+
+
+## Step 3
+
+
+```text
+some raw grep output
+```
+
+
+## Step 4
+
+
+```text
+not json at all
+```
+
+
+## Step 5
+
+A note with a body and no title.
+
+## Step 6
+
+old/window.go +20
+```go
+   19: first
+   20: second
+   21: third
+```
+
+
+### stderr
+
+### step: show-old-formats-json
+$ way show old formats --json
+exit: 0
+### stdout
+{
+  "flow": {
+    "name": "old formats",
+    "id": "flow-old-formats",
+    "description": "Steps written by **older** versions, with a [link](https://example.com).",
+    "git_repo_root": "acme/old",
+    "git_commit_sha": "abc1234",
+    "git_branch": "main",
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "2026-01-01 00:04:00",
+    "updated_at": "2026-02-01 04:00:00",
+    "archived": 0,
+    "local_only": 0,
+    "synced_at": null
+  },
+  "matches": [
+    {
+      "flow_match_id": "step-note",
+      "flows_id": "flow-old-formats",
+      "order_index": 0,
+      "content_kind": "note",
+      "content_id": "content-note",
+      "updated_at": "2026-02-01 10:00:00",
+      "step_content": {
+        "id": "content-note",
+        "title": "Just a note",
+        "body": "A paragraph with `code`, **strong** and *emphasis*,\nwrapped over two lines.\n\n- one\n- two with `code`\n\n1. first\n2. second\n\n```sh\nway list\n```\n\nAn [unsafe link](javascript:alert(1)) and a [safe one](https://example.com/a).",
+        "file_path": null
+      }
+    },
+    {
+      "flow_match_id": "step-legacy-context",
+      "flows_id": "flow-old-formats",
+      "matches_id": "match-legacy-context",
+      "order_index": 1,
+      "content_kind": "match",
+      "content_id": "match-legacy-context",
+      "updated_at": "2026-02-01 11:00:00",
+      "match": {
+        "id": "match-legacy-context",
+        "line": "b = 2",
+        "file_path": "/old/calc.py",
+        "repo_relative_file_path": "old/calc.py",
+        "file_name": "calc.py",
+        "line_no": 3,
+        "grep_meta": "{\"file\":\"old/calc.py\",\"line\":3,\"before\":\"a = 1\",\"match\":\"b = 2\",\"after\":\"c = 3\",\"language\":\"python\"}",
+        "git_repo_root": "acme/old",
+        "git_commit_sha": "abc1234",
+        "git_branch": "main"
+      }
+    },
+    {
+      "flow_match_id": "step-legacy-raw",
+      "flows_id": "flow-old-formats",
+      "matches_id": "match-legacy-raw",
+      "order_index": 2,
+      "content_kind": "match",
+      "content_id": "match-legacy-raw",
+      "updated_at": "2026-02-01 12:00:00",
+      "match": {
+        "id": "match-legacy-raw",
+        "line": "raw line",
+        "file_path": "/old/raw.txt",
+        "repo_relative_file_path": "old/raw.txt",
+        "file_name": "raw.txt",
+        "line_no": 7,
+        "grep_meta": "{\"raw\":\"  some raw grep output  \"}",
+        "git_repo_root": "acme/old",
+        "git_commit_sha": "abc1234",
+        "git_branch": "main"
+      }
+    },
+    {
+      "flow_match_id": "step-not-json",
+      "flows_id": "flow-old-formats",
+      "matches_id": "match-not-json",
+      "order_index": 3,
+      "content_kind": "match",
+      "content_id": "match-not-json",
+      "updated_at": "2026-02-01 13:00:00",
+      "match": {
+        "id": "match-not-json",
+        "line": "odd line",
+        "file_path": "/old/odd.txt",
+        "repo_relative_file_path": "old/odd.txt",
+        "file_name": "odd.txt",
+        "line_no": 2,
+        "grep_meta": "not json at all",
+        "git_repo_root": "acme/old",
+        "git_commit_sha": "abc1234",
+        "git_branch": "main"
+      }
+    },
+    {
+      "flow_match_id": "step-no-context",
+      "flows_id": "flow-old-formats",
+      "matches_id": "match-no-context",
+      "order_index": 4,
+      "content_kind": "note",
+      "content_id": "content-untitled",
+      "updated_at": "2026-02-01 14:00:00",
+      "match": {
+        "id": "match-no-context",
+        "line": "bare line",
+        "file_path": "/old/bare.rb",
+        "repo_relative_file_path": "old/bare.rb",
+        "file_name": "bare.rb",
+        "line_no": 9,
+        "grep_meta": null,
+        "git_repo_root": "/not/a/github/slug",
+        "git_commit_sha": null,
+        "git_branch": "trunk"
+      },
+      "step_content": {
+        "id": "content-untitled",
+        "title": null,
+        "body": "A note with a body and no title.",
+        "file_path": null
+      }
+    },
+    {
+      "flow_match_id": "step-no-start",
+      "flows_id": "flow-old-formats",
+      "matches_id": "match-no-start",
+      "order_index": 5,
+      "content_kind": "match",
+      "content_id": "match-no-start",
+      "updated_at": "2026-02-01 15:00:00",
+      "match": {
+        "id": "match-no-start",
+        "line": "second",
+        "file_path": "/old/window.go",
+        "repo_relative_file_path": "old/window.go",
+        "file_name": "window.go",
+        "line_no": 20,
+        "grep_meta": "{\"context_lines\":[\"first\",\"second\",\"third\"],\"language\":\"go\"}",
+        "git_repo_root": "acme/old",
+        "git_commit_sha": null,
+        "git_branch": "main"
+      }
+    }
+  ]
+}
+
+### stderr
+
+### step: show-old-formats-raw
+$ way show old formats --raw
+exit: 0
+### stdout
+# old formats
+  id: flow-old-formats
+  description: Steps written by **older** versions, with a [link](https://example.com).
+  updated_at: 2026-02-01 04:00:00
+
+Steps (6):
+  1. [note] Just a note
+  2. [match] /old/calc.py:3
+  3. [match] /old/raw.txt:7
+  4. [match] /old/odd.txt:2
+  5. [note] (untitled)
+  6. [match] /old/window.go:20
+
+### stderr
+
+### step: show-old-formats-built-in
+$ way show old formats
+exit: 0
+### stdout
+# old formats
+
+    Steps written by older versions, with a link (https://example.com).
+
+## Just a note
+
+A paragraph with code, strong and emphasis,
+wrapped over two lines.
+
+    * one
+    * two with `code`
+
+    1. first
+    2. second
+
+    way list
+
+An unsafe link (javascript:alert(1)) and a safe one (https://example.com/a).
+
+## Step 2
+
+    File: old/calc.py
+    Line: 3
+
+    a = 1
+    b = 2
+    c = 3
+
+## Step 3
+
+    some raw grep output
+
+## Step 4
+
+    not json at all
+
+## Step 5
+
+A note with a body and no title.
+
+## Step 6
+
+old/window.go +20
+
+       19: first
+       20: second
+       21: third
+
+
+### stderr
+
+### step: show-empty
+$ way show empty flow
+exit: 0
+### stdout
+[glow -]
+# empty flow
+
+_No matches found for this flow._
+### stderr
+
+### step: show-empty-raw
+$ way show empty flow --raw
+exit: 0
+### stdout
+# empty flow
+  id: flow-empty
+  updated_at: 2026-02-01 05:00:00
+
+Steps (0):
+
+### stderr
+
+### step: show-outside-repo
+$ way show $ID_NEW_FLOW_2026_01_01T00_00_03_000Z --raw
+exit: 0
+### stdout
+# New Flow 2026-01-01T00:00:03.000Z
+  id: 00000000-0000-4000-8000-000000000003
+  description: Auto-created flow for match
+  updated_at: 2026-02-01 03:00:00
+
+Steps (2):
+  1. [note] It's quoted?
+  2. [note] (untitled)
+
+### stderr
+
+### step: export-by-id
+$ way export $ID_SERVER_START_UP
+exit: 0
+### stdout
+# server-start-up
+
+> Auto-created flow for match
+
+## [Step 1](https://github.com/acme/demo/blob/main/src/server.ts#L5)
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/src/server.ts#L5)
+```typescript
+   2: 
+   3: const PORT = 8080;
+   4: 
+   5: export function handle(req: Request): Response {
+   6:   const url = new URL(req.url);
+   7:   const isHealth = url.pathname === '/health' ? true : false;
+   8:   if (isHealth) return new Response("it's alive");
+```
+
+
+## [Step 2](https://github.com/acme/demo/blob/main/src/server.ts#L1)
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/src/server.ts#L1)
+```typescript
+   1: import { createServer } from 'node:http';
+   2: 
+   3: const PORT = 8080;
+   4: 
+```
+
+
+## [Last line](https://github.com/acme/demo/blob/main/src/server.ts#L12)
+
+why: the server only starts listening once every handler above is in place, so this is last
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/src/server.ts#L12)
+```typescript
+   9:   return new Response('not found', { status: 404 });
+   10: }
+   11: 
+   12: createServer(handle).listen(PORT);
+   13: 
+```
+
+
+## [A range](https://github.com/acme/demo/blob/main/lib/tool.py#L2)
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/lib/tool.py#L2)
+```python
+   2: def greet(name):
+   3:     """Say héllo — with an em dash."""
+   4:     return f"héllo, {name}"
+```
+
+
+## [Step 5](https://github.com/acme/demo/blob/main/src/server.ts#L5)
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/src/server.ts#L5)
+```typescript
+   2: 
+   3: const PORT = 8080;
+   4: 
+   5: export function handle(req: Request): Response {
+   6:   const url = new URL(req.url);
+   7:   const isHealth = url.pathname === '/health' ? true : false;
+   8:   if (isHealth) return new Response("it's alive");
+```
+
+
+
+### stderr
+
+### step: export-by-part-of-name
+$ way export start-up
+exit: 0
+### stdout
+# server-start-up
+
+> Auto-created flow for match
+
+## [Step 1](https://github.com/acme/demo/blob/main/src/server.ts#L5)
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/src/server.ts#L5)
+```typescript
+   2: 
+   3: const PORT = 8080;
+   4: 
+   5: export function handle(req: Request): Response {
+   6:   const url = new URL(req.url);
+   7:   const isHealth = url.pathname === '/health' ? true : false;
+   8:   if (isHealth) return new Response("it's alive");
+```
+
+
+## [Step 2](https://github.com/acme/demo/blob/main/src/server.ts#L1)
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/src/server.ts#L1)
+```typescript
+   1: import { createServer } from 'node:http';
+   2: 
+   3: const PORT = 8080;
+   4: 
+```
+
+
+## [Last line](https://github.com/acme/demo/blob/main/src/server.ts#L12)
+
+why: the server only starts listening once every handler above is in place, so this is last
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/src/server.ts#L12)
+```typescript
+   9:   return new Response('not found', { status: 404 });
+   10: }
+   11: 
+   12: createServer(handle).listen(PORT);
+   13: 
+```
+
+
+## [A range](https://github.com/acme/demo/blob/main/lib/tool.py#L2)
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/lib/tool.py#L2)
+```python
+   2: def greet(name):
+   3:     """Say héllo — with an em dash."""
+   4:     return f"héllo, {name}"
+```
+
+
+## [Step 5](https://github.com/acme/demo/blob/main/src/server.ts#L5)
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/src/server.ts#L5)
+```typescript
+   2: 
+   3: const PORT = 8080;
+   4: 
+   5: export function handle(req: Request): Response {
+   6:   const url = new URL(req.url);
+   7:   const isHealth = url.pathname === '/health' ? true : false;
+   8:   if (isHealth) return new Response("it's alive");
+```
+
+
+
+### stderr
+
+### step: export-newest-of-two
+$ way export twin
+exit: 0
+### stdout
+# twin alpha
+
+_No matches found for this flow._
+
+### stderr
+
+### step: export-no-match
+$ way export nope
+exit: 1
+### stdout
+
+### stderr
+Error: No flow found matching "nope"
+
+### step: export-no-flow-named
+$ way export
+exit: 1
+### stdout
+
+### stderr
+Error: export: missing <flowId> argument
+
+### step: export-no-links
+$ way export $ID_SERVER_START_UP --no-export-links
+exit: 0
+### stdout
+# server-start-up
+
+> Auto-created flow for match
+
+## [Step 1](//golden/work/demo/src/server.ts#L5)
+
+src/server.ts +5
+```typescript
+   2: 
+   3: const PORT = 8080;
+   4: 
+   5: export function handle(req: Request): Response {
+   6:   const url = new URL(req.url);
+   7:   const isHealth = url.pathname === '/health' ? true : false;
+   8:   if (isHealth) return new Response("it's alive");
+```
+
+
+## [Step 2](//golden/work/demo/src/server.ts#L1)
+
+src/server.ts +1
+```typescript
+   1: import { createServer } from 'node:http';
+   2: 
+   3: const PORT = 8080;
+   4: 
+```
+
+
+## [Last line](//golden/work/demo/src/server.ts#L12)
+
+why: the server only starts listening once every handler above is in place, so this is last
+
+src/server.ts +12
+```typescript
+   9:   return new Response('not found', { status: 404 });
+   10: }
+   11: 
+   12: createServer(handle).listen(PORT);
+   13: 
+```
+
+
+## [A range](//golden/work/demo/lib/tool.py#L2)
+
+lib/tool.py +2
+```python
+   2: def greet(name):
+   3:     """Say héllo — with an em dash."""
+   4:     return f"héllo, {name}"
+```
+
+
+## [Step 5](//golden/work/demo/src/server.ts#L5)
+
+src/server.ts +5
+```typescript
+   2: 
+   3: const PORT = 8080;
+   4: 
+   5: export function handle(req: Request): Response {
+   6:   const url = new URL(req.url);
+   7:   const isHealth = url.pathname === '/health' ? true : false;
+   8:   if (isHealth) return new Response("it's alive");
+```
+
+
+
+### stderr
+
+### step: export-frontmatter
+$ way export $ID_SERVER_START_UP --frontmatter
+exit: 0
+### stdout
+---
+id: "00000000-0000-4000-8000-000000000001"
+name: "server-start-up"
+local_only: 0
+created_at: "2026-01-01 00:01:00"
+updated_at: "2026-02-01 01:00:00"
+flow: {"flow":{"name":"server-start-up","id":"00000000-0000-4000-8000-000000000001","description":"Auto-created flow for match","git_repo_root":"acme/demo","git_commit_sha":"c0ffee0000000000000000000000000000000000","git_branch":"main","parent_flow_id":null,"parent_flow_match_id":null,"created_at":"2026-01-01 00:01:00","updated_at":"2026-02-01 01:00:00","archived":0,"local_only":0,"synced_at":null},"matches":[{"flow_match_id":"00000000-0000-4000-8000-000000000004","flows_id":"00000000-0000-4000-8000-000000000001","matches_id":"00000000000000000000000000000001","order_index":0,"content_kind":"match","content_id":"00000000000000000000000000000001","updated_at":"2026-02-01 01:00:00","match":{"id":"00000000000000000000000000000001","line":"export function handle(req: Request): Response {","file_path":"/golden/work/demo/src/server.ts","repo_relative_file_path":"src/server.ts","file_name":"server.ts","line_no":5,"grep_meta":"{\"context_lines\":[\"\",\"const PORT = 8080;\",\"\",\"export function handle(req: Request): Response {\",\"  const url = new URL(req.url);\",\"  const isHealth = url.pathname === '/health' ? true : false;\",\"  if (isHealth) return new Response(\\\"it's alive\\\");\"],\"context_start_line\":2,\"matched_index_in_context\":3,\"language\":\"typescript\"}","git_repo_root":"acme/demo","git_commit_sha":"c0ffee0000000000000000000000000000000000","git_branch":"main"}},{"flow_match_id":"00000000-0000-4000-8000-000000000005","flows_id":"00000000-0000-4000-8000-000000000001","matches_id":"00000000000000000000000000000002","order_index":1,"content_kind":"match","content_id":"00000000000000000000000000000002","updated_at":"2026-02-01 02:00:00","match":{"id":"00000000000000000000000000000002","line":"import { createServer } from 'node:http';","file_path":"/golden/work/demo/src/server.ts","repo_relative_file_path":"src/server.ts","file_name":"server.ts","line_no":1,"grep_meta":"{\"context_lines\":[\"import { createServer } from 'node:http';\",\"\",\"const PORT = 8080;\",\"\"],\"context_start_line\":1,\"matched_index_in_context\":0,\"language\":\"typescript\"}","git_repo_root":"acme/demo","git_commit_sha":"c0ffee0000000000000000000000000000000000","git_branch":"main"}},{"flow_match_id":"00000000-0000-4000-8000-000000000006","flows_id":"00000000-0000-4000-8000-000000000001","matches_id":"00000000000000000000000000000003","order_index":2,"content_kind":"note","content_id":"00000000-0000-4000-8000-000000000007","updated_at":"2026-02-01 03:00:00","match":{"id":"00000000000000000000000000000003","line":"createServer(handle).listen(PORT);","file_path":"/golden/work/demo/src/server.ts","repo_relative_file_path":"src/server.ts","file_name":"server.ts","line_no":12,"grep_meta":"{\"context_lines\":[\"  return new Response('not found', { status: 404 });\",\"}\",\"\",\"createServer(handle).listen(PORT);\",\"\"],\"context_start_line\":9,\"matched_index_in_context\":3,\"language\":\"typescript\"}","git_repo_root":"acme/demo","git_commit_sha":"c0ffee0000000000000000000000000000000000","git_branch":"main"},"step_content":{"id":"00000000-0000-4000-8000-000000000007","title":"Last line","body":"why: the server only starts listening once every handler above is in place, so this is last","file_path":null}},{"flow_match_id":"00000000-0000-4000-8000-000000000008","flows_id":"00000000-0000-4000-8000-000000000001","matches_id":"00000000000000000000000000000004","order_index":3,"content_kind":"note","content_id":"00000000-0000-4000-8000-000000000009","updated_at":"2026-02-01 04:00:00","match":{"id":"00000000000000000000000000000004","line":"def greet(name):\n    \"\"\"Say héllo — with an em dash.\"\"\"\n    return f\"héllo, {name}\"","file_path":"/golden/work/demo/lib/tool.py","repo_relative_file_path":"lib/tool.py","file_name":"tool.py","line_no":2,"grep_meta":"{\"context_lines\":[\"def greet(name):\",\"    \\\"\\\"\\\"Say héllo — with an em dash.\\\"\\\"\\\"\",\"    return f\\\"héllo, {name}\\\"\"],\"context_start_line\":2,\"matched_index_in_context\":0,\"language\":\"python\"}","git_repo_root":"acme/demo","git_commit_sha":"c0ffee0000000000000000000000000000000000","git_branch":"main"},"step_content":{"id":"00000000-0000-4000-8000-000000000009","title":"A range","body":null,"file_path":null}},{"flow_match_id":"00000000-0000-4000-8000-000000000010","flows_id":"00000000-0000-4000-8000-000000000001","matches_id":"00000000000000000000000000000001","order_index":4,"content_kind":"match","content_id":"00000000000000000000000000000001","updated_at":"2026-02-01 05:00:00","match":{"id":"00000000000000000000000000000001","line":"export function handle(req: Request): Response {","file_path":"/golden/work/demo/src/server.ts","repo_relative_file_path":"src/server.ts","file_name":"server.ts","line_no":5,"grep_meta":"{\"context_lines\":[\"\",\"const PORT = 8080;\",\"\",\"export function handle(req: Request): Response {\",\"  const url = new URL(req.url);\",\"  const isHealth = url.pathname === '/health' ? true : false;\",\"  if (isHealth) return new Response(\\\"it's alive\\\");\"],\"context_start_line\":2,\"matched_index_in_context\":3,\"language\":\"typescript\"}","git_repo_root":"acme/demo","git_commit_sha":"c0ffee0000000000000000000000000000000000","git_branch":"main"}}]}
+---
+# server-start-up
+
+> Auto-created flow for match
+
+## [Step 1](https://github.com/acme/demo/blob/main/src/server.ts#L5)
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/src/server.ts#L5)
+```typescript
+   2: 
+   3: const PORT = 8080;
+   4: 
+   5: export function handle(req: Request): Response {
+   6:   const url = new URL(req.url);
+   7:   const isHealth = url.pathname === '/health' ? true : false;
+   8:   if (isHealth) return new Response("it's alive");
+```
+
+
+## [Step 2](https://github.com/acme/demo/blob/main/src/server.ts#L1)
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/src/server.ts#L1)
+```typescript
+   1: import { createServer } from 'node:http';
+   2: 
+   3: const PORT = 8080;
+   4: 
+```
+
+
+## [Last line](https://github.com/acme/demo/blob/main/src/server.ts#L12)
+
+why: the server only starts listening once every handler above is in place, so this is last
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/src/server.ts#L12)
+```typescript
+   9:   return new Response('not found', { status: 404 });
+   10: }
+   11: 
+   12: createServer(handle).listen(PORT);
+   13: 
+```
+
+
+## [A range](https://github.com/acme/demo/blob/main/lib/tool.py#L2)
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/lib/tool.py#L2)
+```python
+   2: def greet(name):
+   3:     """Say héllo — with an em dash."""
+   4:     return f"héllo, {name}"
+```
+
+
+## [Step 5](https://github.com/acme/demo/blob/main/src/server.ts#L5)
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/src/server.ts#L5)
+```typescript
+   2: 
+   3: const PORT = 8080;
+   4: 
+   5: export function handle(req: Request): Response {
+   6:   const url = new URL(req.url);
+   7:   const isHealth = url.pathname === '/health' ? true : false;
+   8:   if (isHealth) return new Response("it's alive");
+```
+
+
+
+### stderr
+
+### step: export-out
+$ way export $ID_SERVER_START_UP --out $ROOT/out/flow.md
+exit: 0
+### stdout
+Wrote /golden/out/flow.md
+
+### stderr
+
+### file
+# server-start-up
+
+> Auto-created flow for match
+
+## [Step 1](https://github.com/acme/demo/blob/main/src/server.ts#L5)
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/src/server.ts#L5)
+```typescript
+   2: 
+   3: const PORT = 8080;
+   4: 
+   5: export function handle(req: Request): Response {
+   6:   const url = new URL(req.url);
+   7:   const isHealth = url.pathname === '/health' ? true : false;
+   8:   if (isHealth) return new Response("it's alive");
+```
+
+
+## [Step 2](https://github.com/acme/demo/blob/main/src/server.ts#L1)
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/src/server.ts#L1)
+```typescript
+   1: import { createServer } from 'node:http';
+   2: 
+   3: const PORT = 8080;
+   4: 
+```
+
+
+## [Last line](https://github.com/acme/demo/blob/main/src/server.ts#L12)
+
+why: the server only starts listening once every handler above is in place, so this is last
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/src/server.ts#L12)
+```typescript
+   9:   return new Response('not found', { status: 404 });
+   10: }
+   11: 
+   12: createServer(handle).listen(PORT);
+   13: 
+```
+
+
+## [A range](https://github.com/acme/demo/blob/main/lib/tool.py#L2)
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/lib/tool.py#L2)
+```python
+   2: def greet(name):
+   3:     """Say héllo — with an em dash."""
+   4:     return f"héllo, {name}"
+```
+
+
+## [Step 5](https://github.com/acme/demo/blob/main/src/server.ts#L5)
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/src/server.ts#L5)
+```typescript
+   2: 
+   3: const PORT = 8080;
+   4: 
+   5: export function handle(req: Request): Response {
+   6:   const url = new URL(req.url);
+   7:   const isHealth = url.pathname === '/health' ? true : false;
+   8:   if (isHealth) return new Response("it's alive");
+```
+
+
+### step: export-pretty
+$ way export $ID_SERVER_START_UP --pretty
+exit: 0
+### stdout
+[glow -]
+# server-start-up
+
+> Auto-created flow for match
+
+## Step 1
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/src/server.ts#L5)
+```typescript
+   2: 
+   3: const PORT = 8080;
+   4: 
+   5: export function handle(req: Request): Response {
+   6:   const url = new URL(req.url);
+   7:   const isHealth = url.pathname === '/health' ? true : false;
+   8:   if (isHealth) return new Response("it's alive");
+```
+
+
+## Step 2
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/src/server.ts#L1)
+```typescript
+   1: import { createServer } from 'node:http';
+   2: 
+   3: const PORT = 8080;
+   4: 
+```
+
+
+## Last line
+
+why: the server only starts listening once every handler above is in place, so this is last
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/src/server.ts#L12)
+```typescript
+   9:   return new Response('not found', { status: 404 });
+   10: }
+   11: 
+   12: createServer(handle).listen(PORT);
+   13: 
+```
+
+
+## A range
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/lib/tool.py#L2)
+```python
+   2: def greet(name):
+   3:     """Say héllo — with an em dash."""
+   4:     return f"héllo, {name}"
+```
+
+
+## Step 5
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/src/server.ts#L5)
+```typescript
+   2: 
+   3: const PORT = 8080;
+   4: 
+   5: export function handle(req: Request): Response {
+   6:   const url = new URL(req.url);
+   7:   const isHealth = url.pathname === '/health' ? true : false;
+   8:   if (isHealth) return new Response("it's alive");
+```
+
+
+### stderr
+
+### step: export-pretty-built-in
+$ way export $ID_SERVER_START_UP --pretty
+exit: 0
+### stdout
+# server-start-up
+
+    Auto-created flow for match
+
+## Step 1
+
+View on GitHub (https://github.com/acme/demo/blob/main/src/server.ts#L5)
+
+       2: 
+       3: const PORT = 8080;
+       4: 
+       5: export function handle(req: Request): Response {
+       6:   const url = new URL(req.url);
+       7:   const isHealth = url.pathname === '/health' ? true : false;
+       8:   if (isHealth) return new Response("it's alive");
+
+## Step 2
+
+View on GitHub (https://github.com/acme/demo/blob/main/src/server.ts#L1)
+
+       1: import { createServer } from 'node:http';
+       2: 
+       3: const PORT = 8080;
+       4: 
+
+## Last line
+
+why: the server only starts listening once every handler above is in place, so this is last
+
+View on GitHub (https://github.com/acme/demo/blob/main/src/server.ts#L12)
+
+       9:   return new Response('not found', { status: 404 });
+       10: }
+       11: 
+       12: createServer(handle).listen(PORT);
+       13: 
+
+## A range
+
+View on GitHub (https://github.com/acme/demo/blob/main/lib/tool.py#L2)
+
+       2: def greet(name):
+       3:     """Say héllo — with an em dash."""
+       4:     return f"héllo, {name}"
+
+## Step 5
+
+View on GitHub (https://github.com/acme/demo/blob/main/src/server.ts#L5)
+
+       2: 
+       3: const PORT = 8080;
+       4: 
+       5: export function handle(req: Request): Response {
+       6:   const url = new URL(req.url);
+       7:   const isHealth = url.pathname === '/health' ? true : false;
+       8:   if (isHealth) return new Response("it's alive");
+
+
+### stderr
+
+### step: export-pretty-and-out
+$ way export $ID_SERVER_START_UP --pretty --out $ROOT/out/no.md
+exit: 1
+### stdout
+
+### stderr
+Error: export: --pretty cannot be combined with --out (ANSI escapes are not portable).
+
+### step: export-json
+$ way export $ID_SERVER_START_UP --json
+exit: 0
+### stdout
+{
+  "name": "server-start-up",
+  "description": "Auto-created flow for match",
+  "descriptionSpans": [
+    {
+      "t": "text",
+      "v": "Auto-created flow for match"
+    }
+  ],
+  "repo": "acme/demo",
+  "branch": "main",
+  "commit": "c0ffee0000000000000000000000000000000000",
+  "updatedAt": "2026-02-01 01:00:00",
+  "files": [
+    "src/server.ts",
+    "lib/tool.py"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "body": "",
+      "blocks": [],
+      "title": "server.ts:5",
+      "file": "src/server.ts",
+      "line": 5,
+      "endLine": null,
+      "ref": "src/server.ts:5",
+      "url": "https://github.com/acme/demo/blob/c0ffee0000000000000000000000000000000000/src/server.ts#L5",
+      "lang": "typescript",
+      "lines": [
+        "",
+        "const PORT = 8080;",
+        "",
+        "export function handle(req: Request): Response {",
+        "  const url = new URL(req.url);",
+        "  const isHealth = url.pathname === '/health' ? true : false;",
+        "  if (isHealth) return new Response(\"it's alive\");"
+      ],
+      "startLine": 2,
+      "hitIndex": 3
+    },
+    {
+      "n": 2,
+      "body": "",
+      "blocks": [],
+      "title": "server.ts:1",
+      "file": "src/server.ts",
+      "line": 1,
+      "endLine": null,
+      "ref": "src/server.ts:1",
+      "url": "https://github.com/acme/demo/blob/c0ffee0000000000000000000000000000000000/src/server.ts#L1",
+      "lang": "typescript",
+      "lines": [
+        "import { createServer } from 'node:http';",
+        "",
+        "const PORT = 8080;",
+        ""
+      ],
+      "startLine": 1,
+      "hitIndex": 0
+    },
+    {
+      "n": 3,
+      "body": "why: the server only starts listening once every handler above is in place, so this is last",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "why: the server only starts listening once every handler above is in place, so this is last"
+            }
+          ]
+        }
+      ],
+      "title": "Last line",
+      "file": "src/server.ts",
+      "line": 12,
+      "endLine": null,
+      "ref": "src/server.ts:12",
+      "url": "https://github.com/acme/demo/blob/c0ffee0000000000000000000000000000000000/src/server.ts#L12",
+      "lang": "typescript",
+      "lines": [
+        "  return new Response('not found', { status: 404 });",
+        "}",
+        "",
+        "createServer(handle).listen(PORT);",
+        ""
+      ],
+      "startLine": 9,
+      "hitIndex": 3
+    },
+    {
+      "n": 4,
+      "body": "",
+      "blocks": [],
+      "title": "A range",
+      "file": "lib/tool.py",
+      "line": 2,
+      "endLine": 4,
+      "ref": "lib/tool.py:2-4",
+      "url": "https://github.com/acme/demo/blob/c0ffee0000000000000000000000000000000000/lib/tool.py#L2-L4",
+      "lang": "python",
+      "lines": [
+        "def greet(name):",
+        "    \"\"\"Say héllo — with an em dash.\"\"\"",
+        "    return f\"héllo, {name}\""
+      ],
+      "startLine": 2,
+      "hitIndex": -1
+    },
+    {
+      "n": 5,
+      "body": "",
+      "blocks": [],
+      "title": "server.ts:5",
+      "file": "src/server.ts",
+      "line": 5,
+      "endLine": null,
+      "ref": "src/server.ts:5",
+      "url": "https://github.com/acme/demo/blob/c0ffee0000000000000000000000000000000000/src/server.ts#L5",
+      "lang": "typescript",
+      "lines": [
+        "",
+        "const PORT = 8080;",
+        "",
+        "export function handle(req: Request): Response {",
+        "  const url = new URL(req.url);",
+        "  const isHealth = url.pathname === '/health' ? true : false;",
+        "  if (isHealth) return new Response(\"it's alive\");"
+      ],
+      "startLine": 2,
+      "hitIndex": 3
+    }
+  ]
+}
+
+### stderr
+
+### step: export-json-out
+$ way export $ID_SERVER_START_UP --json --out $ROOT/out/flow.json
+exit: 0
+### stdout
+Wrote /golden/out/flow.json
+
+### stderr
+
+### file
+{
+  "name": "server-start-up",
+  "description": "Auto-created flow for match",
+  "descriptionSpans": [
+    {
+      "t": "text",
+      "v": "Auto-created flow for match"
+    }
+  ],
+  "repo": "acme/demo",
+  "branch": "main",
+  "commit": "c0ffee0000000000000000000000000000000000",
+  "updatedAt": "2026-02-01 01:00:00",
+  "files": [
+    "src/server.ts",
+    "lib/tool.py"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "body": "",
+      "blocks": [],
+      "title": "server.ts:5",
+      "file": "src/server.ts",
+      "line": 5,
+      "endLine": null,
+      "ref": "src/server.ts:5",
+      "url": "https://github.com/acme/demo/blob/c0ffee0000000000000000000000000000000000/src/server.ts#L5",
+      "lang": "typescript",
+      "lines": [
+        "",
+        "const PORT = 8080;",
+        "",
+        "export function handle(req: Request): Response {",
+        "  const url = new URL(req.url);",
+        "  const isHealth = url.pathname === '/health' ? true : false;",
+        "  if (isHealth) return new Response(\"it's alive\");"
+      ],
+      "startLine": 2,
+      "hitIndex": 3
+    },
+    {
+      "n": 2,
+      "body": "",
+      "blocks": [],
+      "title": "server.ts:1",
+      "file": "src/server.ts",
+      "line": 1,
+      "endLine": null,
+      "ref": "src/server.ts:1",
+      "url": "https://github.com/acme/demo/blob/c0ffee0000000000000000000000000000000000/src/server.ts#L1",
+      "lang": "typescript",
+      "lines": [
+        "import { createServer } from 'node:http';",
+        "",
+        "const PORT = 8080;",
+        ""
+      ],
+      "startLine": 1,
+      "hitIndex": 0
+    },
+    {
+      "n": 3,
+      "body": "why: the server only starts listening once every handler above is in place, so this is last",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "why: the server only starts listening once every handler above is in place, so this is last"
+            }
+          ]
+        }
+      ],
+      "title": "Last line",
+      "file": "src/server.ts",
+      "line": 12,
+      "endLine": null,
+      "ref": "src/server.ts:12",
+      "url": "https://github.com/acme/demo/blob/c0ffee0000000000000000000000000000000000/src/server.ts#L12",
+      "lang": "typescript",
+      "lines": [
+        "  return new Response('not found', { status: 404 });",
+        "}",
+        "",
+        "createServer(handle).listen(PORT);",
+        ""
+      ],
+      "startLine": 9,
+      "hitIndex": 3
+    },
+    {
+      "n": 4,
+      "body": "",
+      "blocks": [],
+      "title": "A range",
+      "file": "lib/tool.py",
+      "line": 2,
+      "endLine": 4,
+      "ref": "lib/tool.py:2-4",
+      "url": "https://github.com/acme/demo/blob/c0ffee0000000000000000000000000000000000/lib/tool.py#L2-L4",
+      "lang": "python",
+      "lines": [
+        "def greet(name):",
+        "    \"\"\"Say héllo — with an em dash.\"\"\"",
+        "    return f\"héllo, {name}\""
+      ],
+      "startLine": 2,
+      "hitIndex": -1
+    },
+    {
+      "n": 5,
+      "body": "",
+      "blocks": [],
+      "title": "server.ts:5",
+      "file": "src/server.ts",
+      "line": 5,
+      "endLine": null,
+      "ref": "src/server.ts:5",
+      "url": "https://github.com/acme/demo/blob/c0ffee0000000000000000000000000000000000/src/server.ts#L5",
+      "lang": "typescript",
+      "lines": [
+        "",
+        "const PORT = 8080;",
+        "",
+        "export function handle(req: Request): Response {",
+        "  const url = new URL(req.url);",
+        "  const isHealth = url.pathname === '/health' ? true : false;",
+        "  if (isHealth) return new Response(\"it's alive\");"
+      ],
+      "startLine": 2,
+      "hitIndex": 3
+    }
+  ]
+}
+
+### step: export-json-and-frontmatter
+$ way export $ID_SERVER_START_UP --json --frontmatter
+exit: 1
+### stdout
+
+### stderr
+Error: export: --json cannot be combined with --pretty, --frontmatter or --no-export-links (those shape the Markdown output).
+
+### step: export-json-and-pretty
+$ way export $ID_SERVER_START_UP --json --pretty
+exit: 1
+### stdout
+
+### stderr
+Error: export: --json cannot be combined with --pretty, --frontmatter or --no-export-links (those shape the Markdown output).
+
+### step: export-json-and-no-links
+$ way export $ID_SERVER_START_UP --json --no-export-links
+exit: 1
+### stdout
+
+### stderr
+Error: export: --json cannot be combined with --pretty, --frontmatter or --no-export-links (those shape the Markdown output).
+
+### step: export-empty
+$ way export empty flow
+exit: 0
+### stdout
+# empty flow
+
+_No matches found for this flow._
+
+### stderr
+
+### step: export-empty-json
+$ way export empty flow --json
+exit: 0
+### stdout
+{
+  "name": "empty flow",
+  "description": "",
+  "descriptionSpans": [],
+  "repo": null,
+  "branch": null,
+  "commit": null,
+  "updatedAt": "2026-02-01 05:00:00",
+  "files": [],
+  "steps": []
+}
+
+### stderr
+
+### step: export-old-formats
+$ way export old formats
+exit: 0
+### stdout
+# old formats
+
+> Steps written by **older** versions, with a [link](https://example.com).
+
+## Just a note
+
+A paragraph with `code`, **strong** and *emphasis*,
+wrapped over two lines.
+
+- one
+- two with `code`
+
+1. first
+2. second
+
+```sh
+way list
+```
+
+An [unsafe link](javascript:alert(1)) and a [safe one](https://example.com/a).
+
+## [Step 2](https://github.com/acme/old/blob/main/old/calc.py#L3)
+
+> File: old/calc.py
+> Line: 3
+
+```python
+a = 1
+b = 2
+c = 3
+```
+
+
+## [Step 3](https://github.com/acme/old/blob/main/old/raw.txt#L7)
+
+
+```text
+some raw grep output
+```
+
+
+## [Step 4](https://github.com/acme/old/blob/main/old/odd.txt#L2)
+
+
+```text
+not json at all
+```
+
+
+## [Step 5](https://github.com//not/a/github/slug/blob/trunk/old/bare.rb#L9)
+
+A note with a body and no title.
+
+## [Step 6](https://github.com/acme/old/blob/main/old/window.go#L20)
+
+
+
+[View on GitHub](https://github.com/acme/old/blob/main/old/window.go#L20)
+```go
+   19: first
+   20: second
+   21: third
+```
+
+
+
+### stderr
+
+### step: export-old-formats-no-links
+$ way export old formats --no-export-links
+exit: 0
+### stdout
+# old formats
+
+> Steps written by **older** versions, with a [link](https://example.com).
+
+## Just a note
+
+A paragraph with `code`, **strong** and *emphasis*,
+wrapped over two lines.
+
+- one
+- two with `code`
+
+1. first
+2. second
+
+```sh
+way list
+```
+
+An [unsafe link](javascript:alert(1)) and a [safe one](https://example.com/a).
+
+## [Step 2](//old/calc.py#L3)
+
+> File: old/calc.py
+> Line: 3
+
+```python
+a = 1
+b = 2
+c = 3
+```
+
+
+## [Step 3](//old/raw.txt#L7)
+
+
+```text
+some raw grep output
+```
+
+
+## [Step 4](//old/odd.txt#L2)
+
+
+```text
+not json at all
+```
+
+
+## [Step 5](//old/bare.rb#L9)
+
+A note with a body and no title.
+
+## [Step 6](//old/window.go#L20)
+
+old/window.go +20
+```go
+   19: first
+   20: second
+   21: third
+```
+
+
+
+### stderr
+
+### step: export-old-formats-frontmatter
+$ way export old formats --frontmatter
+exit: 0
+### stdout
+---
+id: "flow-old-formats"
+name: "old formats"
+local_only: 0
+created_at: "2026-01-01 00:04:00"
+updated_at: "2026-02-01 04:00:00"
+flow: {"flow":{"name":"old formats","id":"flow-old-formats","description":"Steps written by **older** versions, with a [link](https://example.com).","git_repo_root":"acme/old","git_commit_sha":"abc1234","git_branch":"main","parent_flow_id":null,"parent_flow_match_id":null,"created_at":"2026-01-01 00:04:00","updated_at":"2026-02-01 04:00:00","archived":0,"local_only":0,"synced_at":null},"matches":[{"flow_match_id":"step-note","flows_id":"flow-old-formats","order_index":0,"content_kind":"note","content_id":"content-note","updated_at":"2026-02-01 10:00:00","step_content":{"id":"content-note","title":"Just a note","body":"A paragraph with `code`, **strong** and *emphasis*,\nwrapped over two lines.\n\n- one\n- two with `code`\n\n1. first\n2. second\n\n```sh\nway list\n```\n\nAn [unsafe link](javascript:alert(1)) and a [safe one](https://example.com/a).","file_path":null}},{"flow_match_id":"step-legacy-context","flows_id":"flow-old-formats","matches_id":"match-legacy-context","order_index":1,"content_kind":"match","content_id":"match-legacy-context","updated_at":"2026-02-01 11:00:00","match":{"id":"match-legacy-context","line":"b = 2","file_path":"/old/calc.py","repo_relative_file_path":"old/calc.py","file_name":"calc.py","line_no":3,"grep_meta":"{\"file\":\"old/calc.py\",\"line\":3,\"before\":\"a = 1\",\"match\":\"b = 2\",\"after\":\"c = 3\",\"language\":\"python\"}","git_repo_root":"acme/old","git_commit_sha":"abc1234","git_branch":"main"}},{"flow_match_id":"step-legacy-raw","flows_id":"flow-old-formats","matches_id":"match-legacy-raw","order_index":2,"content_kind":"match","content_id":"match-legacy-raw","updated_at":"2026-02-01 12:00:00","match":{"id":"match-legacy-raw","line":"raw line","file_path":"/old/raw.txt","repo_relative_file_path":"old/raw.txt","file_name":"raw.txt","line_no":7,"grep_meta":"{\"raw\":\"  some raw grep output  \"}","git_repo_root":"acme/old","git_commit_sha":"abc1234","git_branch":"main"}},{"flow_match_id":"step-not-json","flows_id":"flow-old-formats","matches_id":"match-not-json","order_index":3,"content_kind":"match","content_id":"match-not-json","updated_at":"2026-02-01 13:00:00","match":{"id":"match-not-json","line":"odd line","file_path":"/old/odd.txt","repo_relative_file_path":"old/odd.txt","file_name":"odd.txt","line_no":2,"grep_meta":"not json at all","git_repo_root":"acme/old","git_commit_sha":"abc1234","git_branch":"main"}},{"flow_match_id":"step-no-context","flows_id":"flow-old-formats","matches_id":"match-no-context","order_index":4,"content_kind":"note","content_id":"content-untitled","updated_at":"2026-02-01 14:00:00","match":{"id":"match-no-context","line":"bare line","file_path":"/old/bare.rb","repo_relative_file_path":"old/bare.rb","file_name":"bare.rb","line_no":9,"grep_meta":null,"git_repo_root":"/not/a/github/slug","git_commit_sha":null,"git_branch":"trunk"},"step_content":{"id":"content-untitled","title":null,"body":"A note with a body and no title.","file_path":null}},{"flow_match_id":"step-no-start","flows_id":"flow-old-formats","matches_id":"match-no-start","order_index":5,"content_kind":"match","content_id":"match-no-start","updated_at":"2026-02-01 15:00:00","match":{"id":"match-no-start","line":"second","file_path":"/old/window.go","repo_relative_file_path":"old/window.go","file_name":"window.go","line_no":20,"grep_meta":"{\"context_lines\":[\"first\",\"second\",\"third\"],\"language\":\"go\"}","git_repo_root":"acme/old","git_commit_sha":null,"git_branch":"main"}}]}
+---
+# old formats
+
+> Steps written by **older** versions, with a [link](https://example.com).
+
+## Just a note
+
+A paragraph with `code`, **strong** and *emphasis*,
+wrapped over two lines.
+
+- one
+- two with `code`
+
+1. first
+2. second
+
+```sh
+way list
+```
+
+An [unsafe link](javascript:alert(1)) and a [safe one](https://example.com/a).
+
+## [Step 2](https://github.com/acme/old/blob/main/old/calc.py#L3)
+
+> File: old/calc.py
+> Line: 3
+
+```python
+a = 1
+b = 2
+c = 3
+```
+
+
+## [Step 3](https://github.com/acme/old/blob/main/old/raw.txt#L7)
+
+
+```text
+some raw grep output
+```
+
+
+## [Step 4](https://github.com/acme/old/blob/main/old/odd.txt#L2)
+
+
+```text
+not json at all
+```
+
+
+## [Step 5](https://github.com//not/a/github/slug/blob/trunk/old/bare.rb#L9)
+
+A note with a body and no title.
+
+## [Step 6](https://github.com/acme/old/blob/main/old/window.go#L20)
+
+
+
+[View on GitHub](https://github.com/acme/old/blob/main/old/window.go#L20)
+```go
+   19: first
+   20: second
+   21: third
+```
+
+
+
+### stderr
+
+### step: export-old-formats-json
+$ way export old formats --json
+exit: 0
+### stdout
+{
+  "name": "old formats",
+  "description": "Steps written by **older** versions, with a [link](https://example.com).",
+  "descriptionSpans": [
+    {
+      "t": "text",
+      "v": "Steps written by "
+    },
+    {
+      "t": "strong",
+      "v": "older"
+    },
+    {
+      "t": "text",
+      "v": " versions, with a "
+    },
+    {
+      "t": "link",
+      "v": "link",
+      "href": "https://example.com"
+    },
+    {
+      "t": "text",
+      "v": "."
+    }
+  ],
+  "repo": "acme/old",
+  "branch": "main",
+  "commit": "abc1234",
+  "updatedAt": "2026-02-01 04:00:00",
+  "files": [
+    "old/calc.py",
+    "old/raw.txt",
+    "old/odd.txt",
+    "old/bare.rb",
+    "old/window.go"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "body": "A paragraph with `code`, **strong** and *emphasis*,\nwrapped over two lines.\n\n- one\n- two with `code`\n\n1. first\n2. second\n\n```sh\nway list\n```\n\nAn [unsafe link](javascript:alert(1)) and a [safe one](https://example.com/a).",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "A paragraph with "
+            },
+            {
+              "t": "code",
+              "v": "code"
+            },
+            {
+              "t": "text",
+              "v": ", "
+            },
+            {
+              "t": "strong",
+              "v": "strong"
+            },
+            {
+              "t": "text",
+              "v": " and "
+            },
+            {
+              "t": "em",
+              "v": "emphasis"
+            },
+            {
+              "t": "text",
+              "v": ", wrapped over two lines."
+            }
+          ]
+        },
+        {
+          "t": "ul",
+          "items": [
+            [
+              {
+                "t": "text",
+                "v": "one"
+              }
+            ],
+            [
+              {
+                "t": "text",
+                "v": "two with "
+              },
+              {
+                "t": "code",
+                "v": "code"
+              }
+            ]
+          ]
+        },
+        {
+          "t": "ol",
+          "items": [
+            [
+              {
+                "t": "text",
+                "v": "first"
+              }
+            ],
+            [
+              {
+                "t": "text",
+                "v": "second"
+              }
+            ]
+          ]
+        },
+        {
+          "t": "code",
+          "lang": "sh",
+          "v": "way list"
+        },
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "An "
+            },
+            {
+              "t": "text",
+              "v": "[unsafe link](javascript:alert(1)"
+            },
+            {
+              "t": "text",
+              "v": ") and a "
+            },
+            {
+              "t": "link",
+              "v": "safe one",
+              "href": "https://example.com/a"
+            },
+            {
+              "t": "text",
+              "v": "."
+            }
+          ]
+        }
+      ],
+      "title": "Just a note",
+      "file": null,
+      "line": null,
+      "endLine": null,
+      "ref": null,
+      "url": null,
+      "lang": "text",
+      "lines": [],
+      "startLine": 1,
+      "hitIndex": -1
+    },
+    {
+      "n": 2,
+      "body": "",
+      "blocks": [],
+      "title": "calc.py:3",
+      "file": "old/calc.py",
+      "line": 3,
+      "endLine": null,
+      "ref": "old/calc.py:3",
+      "url": "https://github.com/acme/old/blob/abc1234/old/calc.py#L3",
+      "lang": "python",
+      "lines": [
+        "a = 1",
+        "b = 2",
+        "c = 3"
+      ],
+      "startLine": 2,
+      "hitIndex": 1
+    },
+    {
+      "n": 3,
+      "body": "",
+      "blocks": [],
+      "title": "raw.txt:7",
+      "file": "old/raw.txt",
+      "line": 7,
+      "endLine": null,
+      "ref": "old/raw.txt:7",
+      "url": "https://github.com/acme/old/blob/abc1234/old/raw.txt#L7",
+      "lang": "text",
+      "lines": [
+        "raw line"
+      ],
+      "startLine": 7,
+      "hitIndex": 0
+    },
+    {
+      "n": 4,
+      "body": "",
+      "blocks": [],
+      "title": "odd.txt:2",
+      "file": "old/odd.txt",
+      "line": 2,
+      "endLine": null,
+      "ref": "old/odd.txt:2",
+      "url": "https://github.com/acme/old/blob/abc1234/old/odd.txt#L2",
+      "lang": "text",
+      "lines": [
+        "odd line"
+      ],
+      "startLine": 2,
+      "hitIndex": 0
+    },
+    {
+      "n": 5,
+      "body": "A note with a body and no title.",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "A note with a body and no title."
+            }
+          ]
+        }
+      ],
+      "title": "bare.rb:9",
+      "file": "old/bare.rb",
+      "line": 9,
+      "endLine": null,
+      "ref": "old/bare.rb:9",
+      "url": null,
+      "lang": "text",
+      "lines": [
+        "bare line"
+      ],
+      "startLine": 9,
+      "hitIndex": 0
+    },
+    {
+      "n": 6,
+      "body": "",
+      "blocks": [],
+      "title": "window.go:20",
+      "file": "old/window.go",
+      "line": 20,
+      "endLine": null,
+      "ref": "old/window.go:20",
+      "url": "https://github.com/acme/old/blob/main/old/window.go#L20",
+      "lang": "go",
+      "lines": [
+        "first",
+        "second",
+        "third"
+      ],
+      "startLine": 19,
+      "hitIndex": 1
+    }
+  ]
+}
+
+### stderr
+
+### step: export-line-endings
+$ way export line endings
+exit: 0
+### stdout
+# line endings on windows
+
+> Auto-created flow for match
+
+## [Step 1](https://github.com/acme/demo/blob/main/notes/crlf.txt#L2)
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/notes/crlf.txt#L2)
+```text
+   1: first
+   2: second
+   3: third
+   4: 
+```
+
+
+
+### stderr
+
+### step: export-line-endings-json
+$ way export line endings --json
+exit: 0
+### stdout
+{
+  "name": "line endings on windows",
+  "description": "Auto-created flow for match",
+  "descriptionSpans": [
+    {
+      "t": "text",
+      "v": "Auto-created flow for match"
+    }
+  ],
+  "repo": "acme/demo",
+  "branch": "main",
+  "commit": "c0ffee0000000000000000000000000000000000",
+  "updatedAt": "2026-02-01 02:00:00",
+  "files": [
+    "notes/crlf.txt"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "body": "",
+      "blocks": [],
+      "title": "crlf.txt:2",
+      "file": "notes/crlf.txt",
+      "line": 2,
+      "endLine": null,
+      "ref": "notes/crlf.txt:2",
+      "url": "https://github.com/acme/demo/blob/c0ffee0000000000000000000000000000000000/notes/crlf.txt#L2",
+      "lang": "text",
+      "lines": [
+        "first",
+        "second",
+        "third",
+        ""
+      ],
+      "startLine": 1,
+      "hitIndex": 1
+    }
+  ]
+}
+
+### stderr
+
+### step: export-outside-repo
+$ way export $ID_NEW_FLOW_2026_01_01T00_00_03_000Z
+exit: 0
+### stdout
+# New Flow 2026-01-01T00:00:03.000Z
+
+> Auto-created flow for match
+
+## It's quoted?
+
+has 'quotes' and a ? mark
+
+
+```ruby
+   1: puts 'outside any repo'
+   2: 
+```
+
+
+## [Step 2](https://github.com/acme/demo/blob/main/src/server.ts#L8)
+
+A short note.
+
+
+
+[View on GitHub](https://github.com/acme/demo/blob/main/src/server.ts#L8)
+```typescript
+   5: export function handle(req: Request): Response {
+   6:   const url = new URL(req.url);
+   7:   const isHealth = url.pathname === '/health' ? true : false;
+   8:   if (isHealth) return new Response("it's alive");
+   9:   return new Response('not found', { status: 404 });
+   10: }
+   11: 
+```
+
+
+
+### stderr
+
+### step: export-outside-repo-no-links
+$ way export $ID_NEW_FLOW_2026_01_01T00_00_03_000Z --no-export-links
+exit: 0
+### stdout
+# New Flow 2026-01-01T00:00:03.000Z
+
+> Auto-created flow for match
+
+## [It's quoted?](//golden/work/loose/outside.rb#L1)
+
+has 'quotes' and a ? mark
+
+/golden/work/loose/outside.rb +1
+```ruby
+   1: puts 'outside any repo'
+   2: 
+```
+
+
+## [Step 2](//golden/work/demo/src/server.ts#L8)
+
+A short note.
+
+src/server.ts +8
+```typescript
+   5: export function handle(req: Request): Response {
+   6:   const url = new URL(req.url);
+   7:   const isHealth = url.pathname === '/health' ? true : false;
+   8:   if (isHealth) return new Response("it's alive");
+   9:   return new Response('not found', { status: 404 });
+   10: }
+   11: 
+```
+
+
+
+### stderr
+
+### step: export-outside-repo-json
+$ way export $ID_NEW_FLOW_2026_01_01T00_00_03_000Z --json
+exit: 0
+### stdout
+{
+  "name": "New Flow 2026-01-01T00:00:03.000Z",
+  "description": "Auto-created flow for match",
+  "descriptionSpans": [
+    {
+      "t": "text",
+      "v": "Auto-created flow for match"
+    }
+  ],
+  "repo": null,
+  "branch": "unknown",
+  "commit": "unknown",
+  "updatedAt": "2026-02-01 03:00:00",
+  "files": [
+    "/golden/work/loose/outside.rb",
+    "src/server.ts"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "body": "has 'quotes' and a ? mark",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "has 'quotes' and a ? mark"
+            }
+          ]
+        }
+      ],
+      "title": "It's quoted?",
+      "file": "/golden/work/loose/outside.rb",
+      "line": 1,
+      "endLine": null,
+      "ref": "/golden/work/loose/outside.rb:1",
+      "url": null,
+      "lang": "ruby",
+      "lines": [
+        "puts 'outside any repo'",
+        ""
+      ],
+      "startLine": 1,
+      "hitIndex": 0
+    },
+    {
+      "n": 2,
+      "body": "A short note.",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "A short note."
+            }
+          ]
+        }
+      ],
+      "title": "server.ts:8",
+      "file": "src/server.ts",
+      "line": 8,
+      "endLine": null,
+      "ref": "src/server.ts:8",
+      "url": "https://github.com/acme/demo/blob/c0ffee0000000000000000000000000000000000/src/server.ts#L8",
+      "lang": "typescript",
+      "lines": [
+        "export function handle(req: Request): Response {",
+        "  const url = new URL(req.url);",
+        "  const isHealth = url.pathname === '/health' ? true : false;",
+        "  if (isHealth) return new Response(\"it's alive\");",
+        "  return new Response('not found', { status: 404 });",
+        "}",
+        ""
+      ],
+      "startLine": 5,
+      "hitIndex": 3
+    }
+  ]
+}
+
+### stderr
+

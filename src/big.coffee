@@ -1,0 +1,212 @@
+# ──────────────────────────────────────────────────────────────────────────
+# The big file: what `way` does, one story after another.
+#
+# HOW IT IS LAID OUT
+#   • The stories are the capabilities folders: capabilities/<slug>/<slug>.feature.
+#     Each has a section here, in folder order. A section opens with a
+#     comment that is the word "Feature", a colon, and the story's name word
+#     for word. Inside it every Rule of the story has a comment of the same
+#     shape, in order, and a scenario may have one above the code it starts in.
+#   • To find a story's code, search this file for its name, or run the finder:
+#       npm run entry -- "Capture a range"
+#   • A story is plain functions: (input, deps) in, a result out. `deps` holds
+#     the outside world as plain values (see src/cli.coffee, `liveDeps`):
+#       deps.openDb()   → { query, get, run, applySchema }   src/sqlite.coffee
+#       deps.run(cmd, args, opts) → { ok, stdout, stderr }   a child process
+#       deps.env, deps.cwd, deps.log
+#     A test passes fakes in their place. Nothing here prints or exits.
+#   • A multi-step story lists its stages at call time (`runStages ctx, deps,
+#     [a, b, c]`), so a stage may be defined further down the file.
+#   • Node built-ins are used as namespaces (`fs.`, `path.`), never unpacked,
+#     so a local variable can never overwrite one.
+#
+# WHAT IS CHECKED (npm test)
+#   • tests/big_file.test.coffee   every heading names a real story, Rule or
+#                                  scenario; sections follow folder order;
+#                                  helpers stay under half this file's size.
+#   • tests/big_shape.test.coffee  functions stay short; no function assigns
+#                                  to a top-level name; every function is
+#                                  exported at the bottom.
+#   • tests/big.test.coffee        each scenario runs as a test of the same name.
+#
+# WHAT LIVES ELSEWHERE, AND WHY
+#   • src/big_helpers.coffee       code two or more stories call.
+#   • src/cli.coffee               the edge and the dispatcher: reads the
+#                                  command line, calls one story, prints the
+#                                  result, sets the exit status.
+#   • src/sqlite.coffee            third-party integration: drives the
+#                                  `sqlite3` program.
+#   • schema.sql                   the data model. The VS Code extension and
+#                                  the backend read the same tables.
+#   • scripts/render/coffee/       the renderers. They are separate programs
+#                                  that read `way export <flow> --json`, so
+#                                  they never load this file.
+#   • bin/way                      three lines that start src/cli.coffee.
+#
+# References:
+#   • The workflow:     https://github.com/aaronmyatt/bigolfile
+#   • CoffeeScript 2:   https://coffeescript.org/
+# ──────────────────────────────────────────────────────────────────────────
+
+fs = require 'node:fs'
+path = require 'node:path'
+{ runStages } = require './big_helpers'
+
+# Feature: Set up the database
+#
+# `way init` makes the folder and the file, lays down the tables, and brings
+# an older database up to date. It is safe to run at any time: a database
+# that is already there is copied to a backup first.
+#
+# The stages run in the order `setUpDatabase` lists them. They are grouped
+# below by the Rule they serve, which is not quite that order: the check for
+# sqlite3 runs after the backup, and before anything is opened.
+
+setUpDatabase = (input, deps) ->
+  ctx = runStages {}, deps, [
+    resolvePaths
+    ensureStorageDir
+    createTimestampedBackup
+    cleanupOldBackups
+    ensureSqlite3Available
+    openAndApplySchema
+    ensureLocalOnlyColumn
+    ensureSyncedAtColumn
+    cleanupOrphanedFlowMatches
+  ]
+  { stdout: "Initialised at #{ctx.dbPath}\n" }
+
+# Rule: The database lives in the home folder unless --db says otherwise
+
+# Scenario: Set up in the home folder
+# Scenario: Set up at a path given with --db
+# Scenario: No home folder and no --db
+resolvePaths = (ctx, deps) ->
+  home = deps.env.HOME ? deps.env.USERPROFILE
+  if not home and not deps.dbPath
+    throw new Error 'Cannot resolve database path: $HOME is unset and no dbPath given.'
+  storageDir = if home then path.join home, '.waystation' else deps.cwd
+  { ctx..., storageDir, dbPath: deps.dbPath ? path.join storageDir, 'way.db' }
+
+# The folder under HOME is made even when --db points somewhere else. Old
+# backups are looked for in it (see `cleanupOldBackups`).
+# Ref: https://nodejs.org/api/fs.html#fsmkdirsyncpath-options
+ensureStorageDir = (ctx) ->
+  fs.mkdirSync ctx.storageDir, { recursive: yes }
+  ctx
+
+# Rule: Setting up again is safe
+
+# How many backups to keep.
+MAX_BACKUPS_TO_RETAIN = 10
+
+# Scenario: Set up twice keeps a backup
+# The copy sits beside the database: way.db → way-backup-<milliseconds>.db.
+# Ref: https://nodejs.org/api/fs.html#fscopyfilesyncsrc-dest-mode
+createTimestampedBackup = (ctx, deps) ->
+  return { ctx..., backupPath: null } unless fs.existsSync ctx.dbPath
+  backupPath = ctx.dbPath.replace /\.db$/, "-backup-#{deps.now().getTime()}.db"
+  fs.copyFileSync ctx.dbPath, backupPath
+  deps.log.log "[init] Backup created: #{backupPath}"
+  { ctx..., backupPath }
+
+# Scenario: Only the ten newest backups are kept
+# The number in a backup's name is when it was made, so the largest are the
+# newest. A failure here never stops the set-up.
+cleanupOldBackups = (ctx, deps) ->
+  try
+    backups = []
+    for name in fs.readdirSync ctx.storageDir
+      found = /-backup-(\d+)\.db$/.exec name
+      backups.push { name, time: parseInt found[1], 10 } if found
+    backups.sort (a, b) -> b.time - a.time
+    removeBackup ctx.storageDir, backup.name, deps for backup in backups[MAX_BACKUPS_TO_RETAIN..]
+  catch err
+    deps.log.warn "[init] Backup cleanup skipped: #{err}"
+  ctx
+
+removeBackup = (storageDir, name, deps) ->
+  try
+    fs.rmSync path.join storageDir, name
+    deps.log.log "[init] Deleted old backup: #{name}"
+  catch err
+    deps.log.warn "[init] Failed to delete backup #{name}: #{err}"
+  return
+
+# Scenario: An older database gains the new columns
+# `CREATE TABLE IF NOT EXISTS` leaves a table that is already there alone,
+# so a column added to the schema later is added here, once.
+# Ref: https://sqlite.org/pragma.html#pragma_table_info
+addFlowsColumnIfMissing = (ctx, deps, column, definition) ->
+  rows = ctx.db.query "SELECT COUNT(*) AS count FROM pragma_table_info('flows') WHERE name='#{column}'"
+  if rows[0]?.count is 0
+    deps.log.log "[init] Adding #{column} column to flows"
+    ctx.db.run "ALTER TABLE flows ADD COLUMN #{column} #{definition}"
+  ctx
+
+ensureLocalOnlyColumn = (ctx, deps) -> addFlowsColumnIfMissing ctx, deps, 'local_only', 'BOOLEAN DEFAULT FALSE'
+
+ensureSyncedAtColumn = (ctx, deps) -> addFlowsColumnIfMissing ctx, deps, 'synced_at', 'DATETIME'
+
+# Scenario: Steps whose code is gone are removed
+# Two machines that captured the same line used to make two matches. Sync
+# kept one, and the other machine's step was left pointing at nothing.
+cleanupOrphanedFlowMatches = (ctx) ->
+  ctx.db.run """
+    DELETE FROM flow_matches
+    WHERE matches_id IS NOT NULL
+      AND matches_id NOT IN (SELECT id FROM matches)
+  """
+  ctx
+
+# Rule: sqlite3 must be installed
+
+# Scenario: sqlite3 is not installed
+ensureSqlite3Available = (ctx, deps) ->
+  probe = deps.checkSqlite()
+  unless probe.available
+    throw new Error 'sqlite3 CLI not found on PATH. Install it (macOS: `brew install sqlite`, ' +
+      'Ubuntu/Debian: `sudo apt install sqlite3`, Fedora: `sudo dnf install sqlite`, ' +
+      'Arch: `sudo pacman -S sqlite`, Windows: https://sqlite.org/download.html) and re-run.'
+  { ctx..., sqliteVersion: probe.version }
+
+# Scenario: Narrate the steps with -v
+# `deps.log` is silent unless -v was given; the driver and the stages above
+# all speak through it.
+openAndApplySchema = (ctx, deps) ->
+  db = deps.open ctx.dbPath, deps.log
+  db.applySchema deps.schemaPath
+  { ctx..., db }
+
+# Feature: Sync flows
+#
+# Sync is not built. The command only says so, and exits with status 2 so a
+# script can tell "not built" from a real failure. It never opens the
+# database.
+
+# Scenario: Sync is not built yet
+syncFlows = ->
+  stderr: 'sync is not yet implemented. Pushing and pulling flows lands in a follow-up.\n'
+  code: 2
+
+# Feature: Use way from the terminal
+#
+# Done wholly at the edge: src/cli.coffee. There, `main` reads the command
+# line against `OPTIONS`, prints `USAGE` or the version, hands anything else
+# to `dispatch`, and `emit` writes the story's result and sets the exit
+# status. A story that throws is printed by `fail` as one "Error:" line.
+
+# One export opens every section to tests. tests/big_shape.test.coffee fails
+# if a function above is missing from it.
+module.exports = {
+  setUpDatabase, resolvePaths, ensureStorageDir, createTimestampedBackup, cleanupOldBackups
+  removeBackup, addFlowsColumnIfMissing, ensureLocalOnlyColumn, ensureSyncedAtColumn
+  cleanupOrphanedFlowMatches, ensureSqlite3Available, openAndApplySchema
+  syncFlows
+}
+
+# ── REPL examples ────────────────────────────────────────────────────────
+# From the repo root, start `npx coffee`, then paste:
+#
+# way = require './src/big'
+# Object.keys way                      # every function in every section
