@@ -82,6 +82,14 @@ addCodeStep = (db, flowId, index, step) ->
   ]
   return
 
+# Store a step that is only a note: no code behind it.
+addNote = (db, flowId, index, title, body) ->
+  db.run 'INSERT INTO step_contents (id, kind, title, body) VALUES (?, ?, ?, ?)',
+    ["#{flowId}-content-#{index}", 'note', title, body]
+  db.run 'INSERT INTO flow_matches (id, flows_id, order_index, content_kind, content_id, archived) VALUES (?, ?, ?, ?, ?, 0)',
+    ["#{flowId}-step-#{index}", flowId, index, 'note', "#{flowId}-content-#{index}"]
+  return
+
 # A stand-in for `deps.run` that keeps every call. Only the programs named
 # in `working` succeed.
 fakeRun = (working = []) ->
@@ -94,9 +102,244 @@ fakeRun = (working = []) ->
 # The name of the flow a `show` call shows.
 shownName = (world, flow) -> JSON.parse(way.showFlow({ flow, json: yes }, world.deps).stdout).flow.name
 
-# ── List flows ───────────────────────────────────────────────────────────
+# ── Export a flow ────────────────────────────────────────────────────────
 
 BOOT = '3f2a9c1e-5b7d-4e2a-9c61-0d8e4f7a1b23'
+COMMIT = '548903b08ca7a7e7cdb9fbbc1b8f957c622e4dc2'
+# A ten-line file: "const line1 = 1;" … "const line10 = 10;".
+TEN_LINES = ("const line#{n} = #{n};" for n in [1..10])
+
+# A step as `way add src/server.ts:5` stores it: line 5 and three either side.
+LINE_FIVE =
+  text: TEN_LINES[4]
+  line: 5
+  sha: COMMIT
+  meta: { context_lines: TEN_LINES[1..7], context_start_line: 2, matched_index_in_context: 3, language: 'typescript' }
+
+# A step as `way add src/server.ts:2:4` stores it: just those lines.
+LINES_TWO_TO_FOUR =
+  text: TEN_LINES[1..3].join '\n'
+  line: 2
+  sha: COMMIT
+  meta: { context_lines: TEN_LINES[1..3], context_start_line: 2, matched_index_in_context: 0, language: 'typescript' }
+
+# "Server boot path" with one step at src/server.ts line 5. `step` adds to it.
+withBootExport = (step, body) ->
+  withDatabase (world, db) ->
+    addFlow db, { id: BOOT, name: 'Server boot path', description: 'Auto-created flow for match', updated_at: '2026-11-26 14:58:21' }
+    addCodeStep db, BOOT, 0, { LINE_FIVE..., step... }
+    body world, db
+
+exported = (world, input) -> way.exportFlow(input, world.deps).stdout
+exportedView = (world, flow) -> JSON.parse exported world, { flow, json: yes }
+
+scenarios 'Export a flow',
+  'Export by id': ->
+    withBootExport {}, (world, db) ->
+      assert.match exported(world, { flow: BOOT }), /^# Server boot path\n/
+      addFlow db, { id: 'boot', name: 'Short id', updated_at: '2026-01-01 00:00:00' }
+      assert.match exported(world, { flow: 'boot' }), /^# Short id\n/
+
+  'Export by part of the name': ->
+    withBootExport {}, (world) ->
+      assert.match exported(world, { flow: 'boot' }), /^# Server boot path\n/
+      assert.match exported(world, { flow: 'BOOT' }), /^# Server boot path\n/
+
+  'The most recently updated match wins': ->
+    withDatabase (world, db) ->
+      addFlow db, { id: 'a', name: 'Checkout retry A', updated_at: '2026-04-07 13:33:26' }
+      addFlow db, { id: 'b', name: 'Checkout retry B', updated_at: '2026-01-01 00:00:00' }
+      assert.match exported(world, { flow: 'Checkout retry' }), /^# Checkout retry A\n/
+
+  'No flow matches': ->
+    withBootExport {}, (world, db) ->
+      assert.throws (-> way.exportFlow { flow: 'zzz' }, world.deps), { message: 'No flow found matching "zzz"' }
+      addFlow db, { id: 'gone', name: 'Archived zzz', updated_at: '2026-11-27 08:00:00', archived: 1 }
+      assert.throws (-> way.exportFlow { flow: 'zzz' }, world.deps), { message: 'No flow found matching "zzz"' }
+      assert.throws (-> way.exportFlow { flow: 'gone' }, world.deps), { message: 'No flow found matching "gone"' }
+
+  'No flow named': ->
+    withBootExport {}, (world) ->
+      assert.throws (-> way.exportFlow {}, world.deps), { message: 'export: missing <flowId> argument' }
+
+  'Export Markdown with GitHub links': ->
+    withBootExport { title: 'Boot', body: 'Why it matters.' }, (world, db) ->
+      link = 'https://github.com/acme/demo/blob/main/src/server.ts#L5'
+      rows = ("   #{n}: const line#{n} = #{n};" for n in [2..8]).join '\n'
+      assert.equal exported(world, { flow: 'Server boot' }), """
+        # Server boot path
+
+        > Auto-created flow for match
+
+        ## [Boot](#{link})
+
+        Why it matters.
+
+
+
+        [View on GitHub](#{link})
+        ```typescript
+        #{rows}
+        ```
+      """ + '\n\n\n'
+      # No title: headed by its place. No repository: no links at all.
+      addFlow db, { id: 'bare', name: 'Bare', updated_at: '2026-11-26 15:00:00' }
+      addCodeStep db, 'bare', 0, { repo: '' }
+      bare = exported world, { flow: 'bare' }
+      assert.match bare, /\n## Step 1\n/
+      assert.ok not bare.includes 'View on GitHub'
+
+  'A flow with no steps': ->
+    withDatabase (world, db) ->
+      addFlow db, { id: 'e', name: 'Empty', updated_at: '2026-11-26 15:00:00' }
+      assert.deepEqual way.exportFlow({ flow: 'Empty' }, world.deps),
+        { stdout: '# Empty\n\n_No matches found for this flow._\n' }
+
+  'Leave links out with --no-export-links': ->
+    withBootExport { title: 'Boot' }, (world) ->
+      plain = exported world, { flow: 'Server boot', exportLinks: no }
+      assert.ok not plain.includes 'github.com'
+      assert.match plain, /\n## \[Boot\]\(\/\/work\/demo\/src\/server\.ts#L5\)\n/
+      assert.match plain, /\nsrc\/server\.ts \+5\n```typescript\n/
+
+  'Add frontmatter with --frontmatter': ->
+    withBootExport { title: 'Boot' }, (world, db) ->
+      db.run "UPDATE flows SET created_at = '2026-11-26 14:58:12' WHERE id = ?", [BOOT]
+      lines = exported(world, { flow: 'Server boot', frontmatter: yes }).split '\n'
+      assert.deepEqual lines[0..5], [
+        '---'
+        "id: \"#{BOOT}\""
+        'name: "Server boot path"'
+        'local_only: 0'
+        'created_at: "2026-11-26 14:58:12"'
+        'updated_at: "2026-11-26 14:58:21"'
+      ]
+      assert.match lines[6], /^flow: \{/
+      shown = JSON.parse way.showFlow({ flow: BOOT, json: yes }, world.deps).stdout
+      assert.deepEqual JSON.parse(lines[6].replace /^flow: /, ''), shown
+      assert.deepEqual lines[7..8], ['---', '# Server boot path']
+
+  'Write to a file with --out': ->
+    withBootExport {}, (world) ->
+      markdown = exported world, { flow: 'Server boot' }
+      result = way.exportFlow { flow: 'Server boot', out: 'boot.md' }, world.deps
+      assert.deepEqual result, { stdout: 'Wrote boot.md\n' }
+      assert.equal fs.readFileSync(path.join(world.home, 'boot.md'), 'utf8') + '\n', markdown
+
+  'Render in the terminal with --pretty': ->
+    withBootExport { title: 'Boot' }, (world) ->
+      fake = fakeRun ['glow']
+      result = way.exportFlow { flow: 'Server boot', pretty: yes }, world.depsWith { run: fake.run }
+      assert.deepEqual result, {}
+      assert.deepEqual (call.command for call in fake.calls), ['glow']
+      assert.match fake.calls[0].input, /\n## Boot\n/
+      assert.match fake.calls[0].input, /\n\[View on GitHub\]\(https:\/\/github\.com\/acme\/demo\/blob\/main\/src\/server\.ts#L5\)\n/
+      # The same fallbacks as `way show`: bat next, then built in, then as it is.
+      none = fakeRun []
+      broken = -> throw new Error 'no renderer'
+      raw = way.exportFlow { flow: 'Server boot', pretty: yes }, world.depsWith { run: none.run, renderer: broken }
+      assert.deepEqual (call.command for call in none.calls), ['glow', 'bat']
+      assert.match raw.stderr, /^\[render\] in-process renderer failed/
+      assert.equal raw.stdout, "#{fake.calls[0].input}\n"
+
+  'A step stored in the old context format': ->
+    old = { file: 'old.go', line: 20, before: 'a\nb\n', match: 'x := 1', after: 'c', language: 'go' }
+    withBootExport { title: 'Old', meta: old }, (world) ->
+      assert.match exported(world, { flow: 'Server boot' }),
+        /\n> File: old\.go\n> Line: 20\n\n```go\na\nb\nx := 1\nc\n```\n/
+
+  '--pretty with --out': ->
+    withBootExport {}, (world) ->
+      assert.throws (-> way.exportFlow { flow: 'Server boot', pretty: yes, out: 'boot.md' }, world.deps),
+        { message: 'export: --pretty cannot be combined with --out (ANSI escapes are not portable).' }
+      assert.ok not fs.existsSync path.join world.home, 'boot.md'
+
+  'Export the view as JSON': ->
+    withBootExport {}, (world, db) ->
+      addCodeStep db, BOOT, 1, { file: '/work/demo/lib/util.ts', relative: 'lib/util.ts' }
+      addCodeStep db, BOOT, 2, { text: 'again();' }
+      stdout = exported world, { flow: 'Server boot', json: yes }
+      view = JSON.parse stdout
+      assert.equal stdout, JSON.stringify(view, null, 2) + '\n'
+      assert.deepEqual Object.keys(view),
+        ['name', 'description', 'descriptionSpans', 'repo', 'branch', 'commit', 'updatedAt', 'files', 'steps']
+      for step in view.steps
+        assert.deepEqual Object.keys(step),
+          ['n', 'body', 'blocks', 'title', 'file', 'line', 'endLine', 'ref', 'url', 'lang', 'lines', 'startLine', 'hitIndex']
+      [first] = view.steps
+      assert.deepEqual [first.file, first.line, first.ref, first.title], ['src/server.ts', 5, 'src/server.ts:5', 'server.ts:5']
+      assert.deepEqual first.lines, TEN_LINES[1..7]
+      assert.deepEqual [first.startLine, first.hitIndex, first.endLine], [2, 3, null]
+      assert.equal first.url, "https://github.com/acme/demo/blob/#{COMMIT}/src/server.ts#L5"
+      assert.deepEqual view.files, ['src/server.ts', 'lib/util.ts']
+
+  'Write the view with --out': ->
+    withBootExport {}, (world) ->
+      json = exported world, { flow: 'Server boot', json: yes }
+      result = way.exportFlow { flow: 'Server boot', json: yes, out: 'flow.json' }, world.deps
+      assert.deepEqual result, { stdout: 'Wrote flow.json\n' }
+      assert.equal fs.readFileSync(path.join(world.home, 'flow.json'), 'utf8'), json
+
+  'A range has an end line and no focal line': ->
+    withDatabase (world, db) ->
+      addFlow db, { id: 'r', name: 'Range', updated_at: '2026-11-26 15:00:00' }
+      addCodeStep db, 'r', 0, LINES_TWO_TO_FOUR
+      [step] = exportedView(world, 'Range').steps
+      assert.deepEqual [step.line, step.endLine, step.ref], [2, 4, 'src/server.ts:2-4']
+      assert.deepEqual [step.lines, step.startLine], [TEN_LINES[1..3], 2]
+      assert.equal step.hitIndex, -1
+      assert.ok step.url.endsWith '#L2-L4'
+
+  'A note-only step has no code': ->
+    withDatabase (world, db) ->
+      addFlow db, { id: 'n', name: 'Notes', updated_at: '2026-11-26 15:00:00' }
+      addNote db, 'n', 0, 'Just a note', 'No code here.'
+      [step] = exportedView(world, 'Notes').steps
+      assert.deepEqual [step.title, step.body], ['Just a note', 'No code here.']
+      assert.deepEqual [step.file, step.line, step.endLine, step.ref, step.url], [null, null, null, null, null]
+      assert.deepEqual [step.lines, step.lang, step.hitIndex], [[], 'text', -1]
+
+  'A note is parsed into blocks': ->
+    note = 'Why **this** line.\n\n- first\n- second'
+    withBootExport { title: 'Boot', body: note }, (world) ->
+      [step] = exportedView(world, 'Server boot').steps
+      assert.equal step.body, note
+      assert.deepEqual step.blocks, [
+        { t: 'p', spans: [{ t: 'text', v: 'Why ' }, { t: 'strong', v: 'this' }, { t: 'text', v: ' line.' }] }
+        { t: 'ul', items: [[{ t: 'text', v: 'first' }], [{ t: 'text', v: 'second' }]] }
+      ]
+    assert.deepEqual (block.t for block in way.parseBlocks '1. one\n2) two\n\n```sh\nway list\n```\n\nEnd.'),
+      ['ol', 'code', 'p']
+    assert.deepEqual way.parseBlocks('```sh\nway list\n```')[0], { t: 'code', lang: 'sh', v: 'way list' }
+    assert.deepEqual way.parseInline('`a` *b* [c](d) order_index'), [
+      { t: 'code', v: 'a' }, { t: 'text', v: ' ' }, { t: 'em', v: 'b' }, { t: 'text', v: ' ' }
+      { t: 'link', v: 'c', href: 'd' }, { t: 'text', v: ' order_index' }
+    ]
+
+  'An unsafe link becomes plain text': ->
+    note = 'See [docs](https://example.com) and [click](javascript:evil).'
+    withBootExport { body: note }, (world) ->
+      [step] = exportedView(world, 'Server boot').steps
+      assert.deepEqual step.blocks[0].spans, [
+        { t: 'text', v: 'See ' }
+        { t: 'link', v: 'docs', href: 'https://example.com' }
+        { t: 'text', v: ' and ' }
+        { t: 'text', v: '[click](javascript:evil)' }
+        { t: 'text', v: '.' }
+      ]
+    assert.ok way.isSafeHref href for href in ['http://a', 'https://a', 'mailto:a@b', './local.md', '#part']
+    assert.ok not way.isSafeHref href for href in ['javascript:x', 'data:text/html,x', 'file:///etc']
+
+  '--json with a Markdown-only flag': ->
+    refusal = 'export: --json cannot be combined with --pretty, --frontmatter or --no-export-links (those shape the Markdown output).'
+    withWorld (world) ->
+      # The database is never opened: this one would say so.
+      deps = world.depsWith { open: -> throw new Error 'the database was opened' }
+      for flags in [{ frontmatter: yes }, { pretty: yes }, { exportLinks: no }]
+        assert.throws (-> way.exportFlow { flow: 'Server boot', json: yes, flags... }, deps), { message: refusal }
+
+# ── List flows ───────────────────────────────────────────────────────────
+
 RETRY = 'b24533b8-f487-400e-8aa6-c3037d835c8a'
 
 # The two flows the feature file lists.

@@ -55,6 +55,265 @@ path = require 'node:path'
   resolveFlowId, loadAggregate, generateFlowMarkdown, showInTerminal
 } = require './big_helpers'
 
+# Feature: Export a flow
+#
+# `way export` prints a flow for other people or other programs. Markdown is
+# the default. --json prints something else: the flow made flat for a
+# renderer, with each step's code lines, focal line, link and parsed note
+# already worked out. The scripts in scripts/render/coffee/ read that.
+
+# Rule: A flow is named by its id or part of its name
+
+# Scenario: No flow named
+# Finding the flow is `resolveFlowId`, a helper shared with Show a flow.
+# The arguments are checked before the database is opened.
+exportFlow = (input, deps) ->
+  throw new Error 'export: missing <flowId> argument' unless input.flow
+  refuseJsonWithMarkdownFlags input
+  refusePrettyWithOut input
+  db = openDb deps
+  aggregate = loadAggregate db, resolveFlowId db, input.flow
+  if input.json then exportView aggregate, input, deps else exportMarkdown aggregate, input, deps
+
+# Rule: Markdown is the default output
+
+# Scenario: --pretty with --out
+refusePrettyWithOut = (input) ->
+  return unless input.pretty and input.out
+  throw new Error 'export: --pretty cannot be combined with --out (ANSI escapes are not portable).'
+
+# Scenario: Export Markdown with GitHub links
+# Scenario: Leave links out with --no-export-links
+# Scenario: Write to a file with --out
+# Scenario: Render in the terminal with --pretty
+# The Markdown itself is `generateFlowMarkdown`, a helper. For --pretty the
+# heading links are dropped, as in `way show`.
+# Ref: https://nodejs.org/api/fs.html#fswritefilesyncfile-data-options
+exportMarkdown = (aggregate, input, deps) ->
+  markdown = generateFlowMarkdown aggregate,
+    export: input.exportLinks ? yes
+    noInlineLinks: input.pretty ? no
+  markdown = "#{addFrontmatter aggregate}\n#{markdown}" if input.frontmatter
+  if input.out
+    fs.writeFileSync path.resolve(deps.cwd, input.out), markdown
+    return { stdout: "Wrote #{input.out}\n" }
+  return showInTerminal markdown, deps if input.pretty
+  { stdout: "#{markdown}\n" }
+
+# Scenario: Add frontmatter with --frontmatter
+# A few fields a person can read, then the whole flow as one line of JSON:
+# the same data `way show --json` prints.
+addFrontmatter = (aggregate) ->
+  flow = aggregate.flow
+  [
+    '---'
+    "id: #{JSON.stringify flow.id ? ''}"
+    "name: #{JSON.stringify flow.name ? ''}"
+    "local_only: #{flow.local_only ? false}"
+    "created_at: #{JSON.stringify flow.created_at ? ''}"
+    "updated_at: #{JSON.stringify flow.updated_at ? ''}"
+    "flow: #{JSON.stringify aggregate}"
+    '---'
+  ].join '\n'
+
+# Rule: --json prints a render-ready view
+
+# Scenario: --json with a Markdown-only flag
+refuseJsonWithMarkdownFlags = (input) ->
+  return unless input.json and (input.pretty or input.frontmatter or input.exportLinks is no)
+  throw new Error 'export: --json cannot be combined with --pretty, --frontmatter or ' +
+    '--no-export-links (those shape the Markdown output).'
+
+# Scenario: Export the view as JSON
+# Scenario: Write the view with --out
+exportView = (aggregate, input, deps) ->
+  json = JSON.stringify toFlowView(aggregate), null, 2
+  return { stdout: "#{json}\n" } unless input.out
+  fs.writeFileSync path.resolve(deps.cwd, input.out), "#{json}\n"
+  { stdout: "Wrote #{input.out}\n" }
+
+# Flatten a flow into the view every renderer reads:
+#   { name, description, descriptionSpans, repo, branch, commit, updatedAt,
+#     files, steps: [ …toStepView… ] }
+# Pure: plain data in, plain data out. Every field of the input may be
+# missing, so a row from an older version fits as well as a new one.
+toFlowView = (input) ->
+  flow = input.flow ? {}
+  steps = (toStepView step, index + 1 for step, index in input.matches ? [])
+  files = []
+  files.push step.file for step in steps when step.file and step.file not in files
+  description = flow.description?.trim() ? ''
+  {
+    name: flow.name?.trim() or 'Untitled flow'
+    description
+    descriptionSpans: parseInline description
+    repo: flow.git_repo_root ? null
+    branch: flow.git_branch ? null
+    commit: flow.git_commit_sha ? null
+    updatedAt: flow.updated_at ? null
+    files
+    steps
+  }
+
+# Scenario: A note-only step has no code
+# One step, flattened. Every key is always there, null when unknown, so a
+# template language with no "if present" (Typst) can read it.
+toStepView = (input, n) ->
+  match = input.match
+  title = input.step_content?.title?.trim()
+  body = input.step_content?.body?.trim() ? ''
+  base = { n, body, blocks: parseBlocks body }
+  unless match and (match.repo_relative_file_path or match.file_path)
+    return {
+      base..., title: title or "Step #{n}", file: null, line: null, endLine: null, ref: null
+      url: null, lang: 'text', lines: [], startLine: 1, hitIndex: -1
+    }
+  file = match.repo_relative_file_path or match.file_path
+  line = Number(match.line_no) or 1
+  context = readContext(match) ? { lines: [], startLine: line, hitIndex: -1, lang: 'text' }
+  endLine = rangeEnd match, context
+  isRange = endLine isnt null
+  inBounds = 0 <= context.hitIndex < context.lines.length
+  {
+    base...
+    title: title or "#{match.file_name or file}:#{line}"
+    file, line, endLine
+    ref: "#{file}:#{line}#{if endLine then "-#{endLine}" else ''}"
+    url: stepUrl match, file, line, endLine
+    lang: context.lang
+    lines: context.lines
+    startLine: context.startLine
+    hitIndex: if isRange or not inBounds then -1 else context.hitIndex
+  }
+
+# Scenario: A range has an end line and no focal line
+# A range capture stores its whole slice as the match's `line`. That is the
+# one sure sign that tells it from a single line whose window starts on it.
+rangeEnd = (match, context) ->
+  isRange = context.lines.length > 1 and match.line is context.lines.join '\n'
+  if isRange then context.startLine + context.lines.length - 1 else null
+
+# A link that pins the commit, so it still points at these lines after the
+# branch moves on. Only when the repository looks like GitHub's `owner/name`.
+# Ref: https://docs.github.com/en/repositories/working-with-files/using-files/getting-permanent-links-to-files
+stepUrl = (match, file, line, endLine) ->
+  revision = match.git_commit_sha or match.git_branch
+  isSlug = !!match.git_repo_root and /^[\w.-]+\/[\w.-]+$/.test match.git_repo_root
+  return null unless isSlug and revision and match.repo_relative_file_path
+  "https://github.com/#{match.git_repo_root}/blob/#{revision}/#{encodeURI file}" +
+    "#L#{line}#{if endLine then "-L#{endLine}" else ''}"
+
+# The stored context as an object. It is JSON in a text column; an object
+# is taken as it is, and text that is not JSON counts as no context.
+contextMeta = (stored) ->
+  return stored if stored and typeof stored is 'object'
+  return undefined unless typeof stored is 'string'
+  try
+    JSON.parse stored
+  catch
+    undefined
+
+# Scenario: A step stored in the old context format
+# The code lines of a step, whichever of three shapes they were stored in:
+#   1. `context_lines`, as `way add` writes them now
+#   2. `before` / `match` / `after` text, from older versions
+#   3. nothing but the captured line itself
+readContext = (match) ->
+  lineNo = Number(match.line_no) or 1
+  meta = contextMeta match.grep_meta
+  lang = if typeof meta?.language is 'string' then meta.language else 'text'
+  if Array.isArray meta?.context_lines
+    lines = (String(text ? '').replace(/\r?\n$/, '') for text in meta.context_lines)
+    startLine = Number(meta.context_start_line) or Math.max 1, lineNo - Math.floor lines.length / 2
+    hit = meta.matched_index_in_context
+    return { lines, startLine, hitIndex: (if typeof hit is 'number' then hit else lineNo - startLine), lang }
+  if meta and (meta.before or meta.match or meta.after)
+    before = splitLines meta.before
+    lines = [before..., splitLines(meta.match)..., splitLines(meta.after)...]
+    return { lines, startLine: Math.max(1, lineNo - before.length), hitIndex: before.length, lang }
+  return { lines: match.line.split(/\r?\n/), startLine: lineNo, hitIndex: 0, lang } if match.line
+  undefined
+
+splitLines = (value) -> if value then String(value).replace(/\r?\n$/, '').split /\r?\n/ else []
+
+# Scenario: A note is parsed into blocks
+# A note is Markdown. Renderers that cannot draw Markdown get it as blocks:
+#   { t: 'p', spans }   { t: 'ul' | 'ol', items }   { t: 'code', lang, v }
+# Only the small part of Markdown that notes use is read.
+# Ref: https://spec.commonmark.org/0.31.2/#blocks-and-inlines
+parseBlocks = (body) ->
+  blocks = []
+  lines = body.split /\r?\n/
+  paragraph = []
+  flush = ->
+    blocks.push { t: 'p', spans: parseInline paragraph.join ' ' } if paragraph.length
+    paragraph = []
+  index = 0
+  while index < lines.length
+    line = lines[index]
+    fence = line.match /^\s*(`{3,})\s*(\S*)/
+    item = line.match(/^\s*[-*+]\s+(.*)$/) ? line.match /^\s*\d+[.)]\s+(.*)$/
+    if fence
+      flush()
+      index = fencedCode blocks, lines, index, fence
+    else if item
+      flush()
+      listItem blocks, item[1], if /^\s*\d/.test line then 'ol' else 'ul'
+    else if line.trim() then paragraph.push line.trim() else flush()
+    index += 1
+  flush()
+  blocks
+
+# Read a fenced block that opens at `lines[index]`. Returns the index of the
+# line that closes it: a fence at least as long as the one that opened it.
+fencedCode = (blocks, lines, index, fence) ->
+  code = []
+  index += 1
+  while index < lines.length and not lines[index].trim().startsWith fence[1]
+    code.push lines[index]
+    index += 1
+  blocks.push { t: 'code', lang: fence[2] or 'text', v: code.join '\n' }
+  index
+
+# Add a list item to the list before it, or start a new list.
+listItem = (blocks, text, kind) ->
+  previous = blocks[blocks.length - 1]
+  if previous?.t is kind
+    previous.items.push parseInline text
+  else
+    blocks.push { t: kind, items: [parseInline text] }
+  return
+
+# One of: `code`, **strong**, *em*, [text](href). Tried left to right at
+# each place. `_em_` is left out on purpose: names like `order_index` in a
+# note would turn italic.
+INLINE = /`([^`]+)`|\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|\[([^\]]+)\]\(([^)\s]+)\)/g
+
+# Scenario: An unsafe link becomes plain text
+# Only http:, https:, mailto: and links with no scheme stay links.
+isSafeHref = (href) -> /^(https?:|mailto:)/i.test(href) or not /^[a-z][a-z0-9+.-]*:/i.test href
+
+# Split one line of a note into spans: { t: 'text' | 'code' | 'strong' |
+# 'em' | 'link', v }, a link with `href` too. `v` is always plain text.
+# Ref: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/String/matchAll
+parseInline = (text) ->
+  spans = []
+  last = 0
+  for found from text.matchAll INLINE
+    spans.push { t: 'text', v: text.slice last, found.index } if found.index > last
+    spans.push inlineSpan found
+    last = found.index + found[0].length
+  spans.push { t: 'text', v: text.slice last } if last < text.length
+  spans
+
+inlineSpan = (found) ->
+  switch
+    when found[1]? then { t: 'code', v: found[1] }
+    when found[2]? then { t: 'strong', v: found[2] }
+    when found[3]? then { t: 'em', v: found[3] }
+    when isSafeHref found[5] then { t: 'link', v: found[4], href: found[5] }
+    else { t: 'text', v: found[0] }
+
 # Feature: List flows
 #
 # The plain list is a table for people. --plain and --json are for scripts:
@@ -322,6 +581,9 @@ syncFlows = ->
 # One export opens every section to tests. tests/big_shape.test.coffee fails
 # if a function above is missing from it.
 module.exports = {
+  exportFlow, refusePrettyWithOut, exportMarkdown, addFrontmatter, refuseJsonWithMarkdownFlags, exportView
+  toFlowView, toStepView, rangeEnd, stepUrl, contextMeta, readContext, splitLines
+  parseBlocks, fencedCode, listItem, isSafeHref, parseInline, inlineSpan
   listFlows, getFlowsWithCounts, flowsTable, plainRows, withIsoTimes, toIso8601
   setUpDatabase, resolvePaths, ensureStorageDir, createTimestampedBackup, cleanupOldBackups
   removeBackup, addFlowsColumnIfMissing, ensureLocalOnlyColumn, ensureSyncedAtColumn
