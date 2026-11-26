@@ -50,7 +50,81 @@
 
 fs = require 'node:fs'
 path = require 'node:path'
-{ runStages } = require './big_helpers'
+{ runStages, openDb } = require './big_helpers'
+
+# Feature: List flows
+#
+# The plain list is a table for people. --plain and --json are for scripts:
+# no header, no sentence. Archived flows are left out and archived steps are
+# not counted.
+
+# Rule: The default list is a table
+
+listFlows = (input, deps) ->
+  flows = getFlowsWithCounts openDb deps
+  return { stdout: "#{JSON.stringify withIsoTimes(flows), null, 2}\n" } if input.json
+  return { stdout: plainRows flows } if input.plain
+  { stdout: flowsTable flows }
+
+# Scenario: Archived flows are left out
+# One row per flow, with its number of steps as `matchCount`. The order is
+# by `updated_at` as it is stored, latest first.
+# Ref: https://sqlite.org/lang_select.html#join
+getFlowsWithCounts = (db) ->
+  db.query """
+    SELECT f.*, COUNT(fm.id) AS matchCount
+    FROM flows f
+    LEFT JOIN flow_matches fm ON f.id = fm.flows_id AND fm.archived = 0
+    WHERE f.archived = 0
+    GROUP BY f.id
+    ORDER BY f.updated_at DESC
+  """
+
+# Scenario: List flows newest first
+# Scenario: No flows yet
+# The ID and NAME columns are as wide as their longest value.
+flowsTable = (flows) ->
+  return 'No flows yet. Try `way add <path>:<line>` to create one.\n' unless flows.length
+  idWidth = Math.max 2, ((flow.id ? '').length for flow in flows)...
+  nameWidth = Math.max 4, (flow.name.length for flow in flows)...
+  row = (id, name, steps, updated) ->
+    "#{id.padEnd idWidth}  #{name.padEnd nameWidth}  #{steps.padEnd 5}  #{updated}"
+  header = row 'ID', 'NAME', 'STEPS', 'UPDATED'
+  lines = [header, '-'.repeat header.length]
+  for flow in flows
+    lines.push row flow.id ? '', flow.name, String(flow.matchCount), toIso8601 flow.updated_at
+  lines.join('\n') + '\n'
+
+# Rule: --plain and --json are for scripts
+
+# Scenario: List as tab-separated lines
+# Scenario: No flows prints nothing with --plain
+# No header, so `cut -f2` and `wc -l` work on every line the same.
+plainRows = (flows) ->
+  rows = for flow in flows
+    "#{flow.id ? ''}\t#{flow.name}\t#{flow.matchCount}\t#{toIso8601 flow.updated_at}\n"
+  rows.join ''
+
+# Scenario: List as JSON
+# Scenario: No flows is an empty array
+withIsoTimes = (flows) ->
+  for flow in flows
+    { flow..., created_at: toIso8601(flow.created_at), updated_at: toIso8601(flow.updated_at) }
+
+# Rule: Timestamps read the same however they were stored
+
+# Scenario: A SQLite timestamp is read as UTC
+# Scenario: A timestamp that cannot be read is shown as stored
+# SQLite writes "2026-06-30 11:56:25", in UTC but with nothing to say so;
+# rows synced from the extension hold "2026-04-07T13:33:26.423Z". Read as it
+# stands, the first would be taken for local time, so it is made explicit
+# before it is parsed.
+# Ref: https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Date/Date#date_time_string_format
+toIso8601 = (stamp) ->
+  return '' unless stamp
+  candidate = if stamp.includes 'T' then stamp else stamp.replace(' ', 'T') + 'Z'
+  parsed = new Date candidate
+  if Number.isNaN parsed.getTime() then stamp else parsed.toISOString()
 
 # Feature: Set up the database
 #
@@ -199,6 +273,7 @@ syncFlows = ->
 # One export opens every section to tests. tests/big_shape.test.coffee fails
 # if a function above is missing from it.
 module.exports = {
+  listFlows, getFlowsWithCounts, flowsTable, plainRows, withIsoTimes, toIso8601
   setUpDatabase, resolvePaths, ensureStorageDir, createTimestampedBackup, cleanupOldBackups
   removeBackup, addFlowsColumnIfMissing, ensureLocalOnlyColumn, ensureSyncedAtColumn
   cleanupOrphanedFlowMatches, ensureSqlite3Available, openAndApplySchema

@@ -9,6 +9,9 @@
 
 assert = require 'node:assert/strict'
 { scenarios } = require './support/features'
+fs = require 'node:fs'
+path = require 'node:path'
+sqlite = require '../src/sqlite'
 { withWorld, runWay } = require './support/world'
 
 USAGE_START = 'way — waystation CLI\n'
@@ -36,6 +39,22 @@ scenarios 'Use way from the terminal',
     version = runWay ['--version']
     assert.deepEqual version, { code: 0, stdout: '0.0.1\n', stderr: '' }
     assert.deepEqual runWay(['-V']), version
+
+  'Use another database with --db': ->
+    withWorld (world) ->
+      env = { HOME: world.home }
+      other = path.join world.home, 'alt', 'way.db'
+      fs.mkdirSync path.dirname other
+      runWay ['init'], { env }
+      runWay ['init', '--db', other], { env }
+      sqlite.openDatabase(world.dbPath).run "INSERT INTO flows (id, name) VALUES ('h1', 'Home flow')"
+      sqlite.openDatabase(other).run "INSERT INTO flows (id, name) VALUES ('a1', 'Alt flow')"
+      listed = runWay ['list', '--plain', '--db', other], { env }
+      assert.equal listed.code, 0
+      assert.match listed.stdout, /^a1\tAlt flow\t0\t/
+      assert.ok not listed.stdout.includes 'Home flow'
+      # The option may stand before the command too.
+      assert.deepEqual runWay(['--db', other, 'list', '--plain'], { env }), listed
 
   'An unknown command': ->
     result = runWay ['frob']

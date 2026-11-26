@@ -28,6 +28,142 @@ sqlite = require '../src/sqlite'
 # The files in a folder whose names mark them as backups.
 backupsIn = (dir) -> (name for name in fs.readdirSync(dir) when /-backup-\d+\.db$/.test name).sort()
 
+# A world whose database is already set up. `body` gets the world and the
+# database, opened directly, to put rows in and read them back.
+withDatabase = (body) ->
+  withWorld (world) ->
+    way.setUpDatabase {}, world.deps
+    body world, world.db()
+
+# Store a flow as given. A field left out is stored empty, not defaulted, so
+# a test says everything it depends on.
+addFlow = (db, flow) ->
+  db.run 'INSERT INTO flows (id, name, description, updated_at, archived) VALUES (?, ?, ?, ?, ?)',
+    [flow.id, flow.name, flow.description ? null, flow.updated_at ? null, flow.archived ? 0]
+  flow.id
+
+# Store `count` note steps on a flow; the last `archived` of them archived.
+addNoteSteps = (db, flowId, count, archived = 0) ->
+  for index in [0...count]
+    db.run 'INSERT INTO flow_matches (id, flows_id, order_index, content_kind, content_id, archived) VALUES (?, ?, ?, ?, ?, ?)',
+      ["#{flowId}-step-#{index}", flowId, index, 'note', "content-#{index}", (if index >= count - archived then 1 else 0)]
+  return
+
+# ── List flows ───────────────────────────────────────────────────────────
+
+BOOT = '3f2a9c1e-5b7d-4e2a-9c61-0d8e4f7a1b23'
+RETRY = 'b24533b8-f487-400e-8aa6-c3037d835c8a'
+
+# The two flows the feature file lists.
+addBootAndRetry = (db) ->
+  addFlow db, { id: RETRY, name: 'Checkout retry', updated_at: '2026-11-25 09:30:00' }
+  addNoteSteps db, RETRY, 1
+  addFlow db, { id: BOOT, name: 'Server boot path', updated_at: '2026-11-26 14:58:21' }
+  addNoteSteps db, BOOT, 4
+
+# The last tab-separated field of the one line `way list --plain` prints.
+plainUpdated = (world) -> way.listFlows({ plain: yes }, world.deps).stdout.replace(/\n$/, '').split('\t')[3]
+
+scenarios 'List flows',
+  'List flows newest first': ->
+    withDatabase (world, db) ->
+      addBootAndRetry db
+      assert.equal way.listFlows({}, world.deps).stdout, """
+        ID                                    NAME              STEPS  UPDATED
+        ----------------------------------------------------------------------
+        #{BOOT}  Server boot path  4      2026-11-26T14:58:21.000Z
+        #{RETRY}  Checkout retry    1      2026-11-25T09:30:00.000Z
+
+      """
+
+  'No flows yet': ->
+    withDatabase (world) ->
+      assert.deepEqual way.listFlows({}, world.deps),
+        { stdout: 'No flows yet. Try `way add <path>:<line>` to create one.\n' }
+
+  'Archived flows are left out': ->
+    withDatabase (world, db) ->
+      addFlow db, { id: 'old', name: 'Old idea', updated_at: '2026-11-26 10:00:00', archived: 1 }
+      addFlow db, { id: BOOT, name: 'Server boot path', updated_at: '2026-11-26 14:58:21' }
+      addNoteSteps db, BOOT, 4, 1
+      { stdout } = way.listFlows {}, world.deps
+      assert.ok not stdout.includes 'Old idea'
+      assert.match stdout, /Server boot path  3 /
+
+  'The database is not set up': ->
+    withWorld (world) ->
+      assert.throws (-> way.listFlows {}, world.deps), (err) ->
+        assert.match err.message, /^sqlite3 error \(exit 1\):/
+        assert.ok err.message.includes 'unable to open database'
+        assert.ok err.message.includes world.dbPath
+        yes
+
+  'List as tab-separated lines': ->
+    withDatabase (world, db) ->
+      addBootAndRetry db
+      assert.equal way.listFlows({ plain: yes }, world.deps).stdout,
+        "#{BOOT}\tServer boot path\t4\t2026-11-26T14:58:21.000Z\n" +
+        "#{RETRY}\tCheckout retry\t1\t2026-11-25T09:30:00.000Z\n"
+
+  'No flows prints nothing with --plain': ->
+    withDatabase (world) ->
+      assert.deepEqual way.listFlows({ plain: yes }, world.deps), { stdout: '' }
+
+  'List as JSON': ->
+    withDatabase (world, db) ->
+      addBootAndRetry db
+      { stdout } = way.listFlows { json: yes }, world.deps
+      flows = JSON.parse stdout
+      assert.equal stdout, JSON.stringify(flows, null, 2) + '\n'
+      assert.deepEqual (flow.name for flow in flows), ['Server boot path', 'Checkout retry']
+      for column in ['id', 'name', 'description', 'git_branch', 'archived', 'local_only', 'created_at', 'updated_at']
+        assert.ok column of flows[0], column
+      assert.equal flows[0].matchCount, 4
+      assert.equal flows[0].updated_at, '2026-11-26T14:58:21.000Z'
+      assert.match flows[0].created_at, /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z$/
+
+  'No flows is an empty array': ->
+    withDatabase (world) ->
+      assert.deepEqual way.listFlows({ json: yes }, world.deps), { stdout: '[]\n' }
+
+  '--json wins over --plain': ->
+    withDatabase (world, db) ->
+      addBootAndRetry db
+      both = way.listFlows { json: yes, plain: yes }, world.deps
+      assert.deepEqual both, way.listFlows { json: yes }, world.deps
+      assert.ok Array.isArray JSON.parse both.stdout
+
+  'A SQLite timestamp is read as UTC': ->
+    withDatabase (world, db) ->
+      addFlow db, { id: 'f1', name: 'One', updated_at: '2026-06-30 11:56:25' }
+      zone = process.env.TZ
+      try
+        # Node re-reads TZ when it is set: https://nodejs.org/api/cli.html#tz
+        for place in ['UTC', 'America/New_York', 'Asia/Tokyo']
+          process.env.TZ = place
+          assert.equal plainUpdated(world), '2026-06-30T11:56:25.000Z', place
+      finally
+        if zone? then process.env.TZ = zone else delete process.env.TZ
+
+  'An ISO timestamp is unchanged': ->
+    withDatabase (world, db) ->
+      addFlow db, { id: 'f1', name: 'One', updated_at: '2026-04-07T13:33:26.423Z' }
+      assert.equal plainUpdated(world), '2026-04-07T13:33:26.423Z'
+
+  'A missing timestamp is blank': ->
+    withDatabase (world, db) ->
+      addFlow db, { id: 'f1', name: 'One' }
+      assert.equal way.listFlows({ plain: yes }, world.deps).stdout, 'f1\tOne\t0\t\n'
+      assert.match way.listFlows({}, world.deps).stdout, /\nf1  One   0      \n$/
+      assert.equal JSON.parse(way.listFlows({ json: yes }, world.deps).stdout)[0].updated_at, ''
+
+  'A timestamp that cannot be read is shown as stored': ->
+    withDatabase (world, db) ->
+      addFlow db, { id: 'f1', name: 'One', updated_at: 'not a date' }
+      assert.equal plainUpdated(world), 'not a date'
+      assert.ok not way.listFlows({}, world.deps).stdout.includes 'Invalid Date'
+      assert.equal way.toIso8601('not a date'), 'not a date'
+
 # ── Set up the database ──────────────────────────────────────────────────
 
 # The flows table as it was before `local_only` and `synced_at` were added.

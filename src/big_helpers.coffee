@@ -12,10 +12,14 @@
 # What is here:
 #   1. Stages          run a story's steps in order
 #   2. JSON pointers   read and write a flow by path
+#   3. The database    where it is, and opening it
 #
 # References:
 #   • JSON Pointer (RFC 6901):  https://datatracker.ietf.org/doc/html/rfc6901
+#   • path.join:                https://nodejs.org/api/path.html#pathjoinpaths
 # ──────────────────────────────────────────────────────────────────────────
+
+path = require 'node:path'
 
 # ── 1. Stages ────────────────────────────────────────────────────────────
 
@@ -109,7 +113,20 @@ P =
   matchLineNo: (i) -> "/matches/#{i}/match/line_no"
   stepTitle: (i) -> "/matches/#{i}/step_content/title"
 
-module.exports = { runStages, jpGet, jpSet, P }
+# ── 3. The database ──────────────────────────────────────────────────────
+
+# Where the database is when --db does not say: the same place the VS Code
+# extension keeps it.
+defaultDbPath = (env) ->
+  home = env.HOME ? env.USERPROFILE
+  throw new Error 'Cannot resolve default DB path: $HOME is unset. Pass --db <path>.' unless home
+  path.join home, '.waystation', 'way.db'
+
+# Open the database a command works on. A story calls this only once it has
+# checked its own arguments, so a mistyped command never touches the file.
+openDb = (deps) -> deps.open deps.dbPath ? defaultDbPath deps.env
+
+module.exports = { runStages, jpGet, jpSet, P, defaultDbPath, openDb }
 
 # ── REPL examples ────────────────────────────────────────────────────────
 # From the repo root, start `npx coffee`, then paste:
