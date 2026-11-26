@@ -1,9 +1,10 @@
 # ──────────────────────────────────────────────────────────────────────────
 # The golden check: does this build of `way` behave as the recorded one did?
 #
-#   npm run golden                             check bin/way
-#   WAY_CMD="…" npm run golden                 check another build, every step
-#   GOLDEN_RECORD=1 WAY_CMD="…" npm run golden record (scripts/record-goldens.sh)
+#   npm run golden                     check bin/way
+#   WAY_CMD="…" npm run golden         check another build of `way`
+#   GOLDEN_RECORD=1 npm run golden     record again, after a change made on
+#                                      purpose; then read the diff
 #
 # The harness and the reasons behind it are in tests/support/golden.coffee;
 # the session itself is tests/golden/steps.coffee.
@@ -26,23 +27,8 @@ FILES =
   read: path.join golden.GOLDEN, 'read.txt'
   rows: path.join golden.GOLDEN, 'session.json'
 
-# While stories are still moving into the big file, bin/way only knows some
-# commands. A step is checked once its command is in this list. An explicit
-# WAY_CMD names a complete build, so then every step is checked.
-COMMANDS_IN = ['cli', 'sync', 'init', 'list', 'show', 'export', 'rename', 'add']
-ALL = ['cli', 'sync', 'init', 'list', 'show', 'export', 'rename', 'add']
-commandsIn = if process.env.WAY_CMD or RECORD then ALL else COMMANDS_IN
-
-# `cli` stands for steps with no command: --version, --help, no arguments,
-# and a command nobody knows.
-commandOf = (step) ->
-  word = step.args.find (arg) -> not arg.startsWith '-'
-  if word in ALL then word else 'cli'
-
-isIn = (step) -> commandOf(step) in commandsIn
-
 compareStep = (step, actual, recorded) ->
-  assert.ok recorded, "no recording for step \"#{step.name}\"; run scripts/record-goldens.sh"
+  assert.ok recorded, "no recording for step \"#{step.name}\"; record it with GOLDEN_RECORD=1"
   assert.equal actual.code, recorded.code, "exit status of: #{actual.echo}"
   assert.equal actual.stdout, recorded.stdout, "stdout of: #{actual.echo}"
   if step.loose
@@ -63,9 +49,6 @@ if RECORD
     console.log "Recorded #{write.results.length} write steps and #{read.length} read steps from: #{golden.wayCommand()}"
   finally
     golden.removeSandbox sandbox
-else if not commandsIn.length
-  describe 'The recorded session', ->
-    it.todo 'no command is in bin/way yet'
 else
   describe 'The recorded session', ->
     sandbox = golden.makeSandbox()
@@ -73,35 +56,24 @@ else
     recordedRows = JSON.parse fs.readFileSync FILES.rows, 'utf8'
     recordedWrite = golden.parseTranscript fs.readFileSync FILES.write, 'utf8'
     recordedRead = golden.parseTranscript fs.readFileSync FILES.read, 'utf8'
+    write = golden.runWrite sandbox, WRITE
 
-    # The write half is one story told in order: a step only means something
-    # if every step before it ran. So it is checked up to the first step
-    # whose command is not in yet.
-    reachable = []
-    for step in WRITE
-      break unless isIn step
-      reachable.push step
-    wholeSession = reachable.length is WRITE.length
-    write = golden.runWrite sandbox, WRITE if wholeSession
-    writeResults = if wholeSession then write.results else golden.runSteps sandbox, reachable
-
+    # One story told in order: init, then adds, then renames. Ids and times
+    # differ on every run, so both sides were normalised.
     describe 'write half', ->
-      for step, index in reachable
+      for step, index in WRITE
         do (step, index) ->
-          it step.name, -> compareStep step, writeResults[index], recordedWrite[step.name]
-      it.todo "#{WRITE.length - reachable.length} later steps wait for their commands" unless wholeSession
+          it step.name, -> compareStep step, write.results[index], recordedWrite[step.name]
       return
 
+    # Against a database rebuilt from the recorded rows, so nothing varies
+    # and the comparison is byte for byte.
     describe 'read half', ->
-      steps = READ.filter isIn
-      results = golden.runRead sandbox, steps, recordedRows
-      for step, index in steps
+      results = golden.runRead sandbox, READ, recordedRows
+      for step, index in READ
         do (step, index) ->
           it step.name, -> compareStep step, results[index], recordedRead[step.name]
-      it.todo "#{READ.length - steps.length} steps wait for their commands" if steps.length < READ.length
       return
-
-    return unless wholeSession
 
     it 'leaves the same rows in the database', ->
       assert.deepEqual write.rows, recordedRows

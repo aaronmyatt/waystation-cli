@@ -1,13 +1,17 @@
 # ──────────────────────────────────────────────────────────────────────────
 # The golden harness: one scripted session of `way`, run in a sealed sandbox.
 #
-# It was recorded from the Deno build before the port, so "the port changed
-# no behaviour" is a file comparison, not a claim. Any program that answers
-# to `way` can be put through it:
+# It was first recorded from the Deno build this code was ported from, so
+# "the port changed no behaviour" is a file comparison, not a claim. Any
+# program that answers to `way` can be put through it:
 #
-#   npm run golden                                  check bin/way
-#   WAY_CMD="some other way" npm run golden         check another build
-#   GOLDEN_RECORD=1 WAY_CMD="…" npm run golden      record instead of check
+#   npm run golden                             check bin/way
+#   WAY_CMD="some other way" npm run golden    check another build
+#   GOLDEN_RECORD=1 npm run golden             record instead of check
+#
+# Record again only after changing what `way` prints or stores on purpose,
+# and read the diff of tests/golden/ before committing it: that diff is the
+# change in behaviour.
 #
 # The session has two halves:
 #

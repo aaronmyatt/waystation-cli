@@ -177,18 +177,25 @@ describeDebug = (plan, bigName) ->
   out.push 'ones above, not the ones in the source file.'
   out
 
-# Start `node inspect`, wait for each `debug>` prompt before sending the next
-# command, then hand the keyboard over. Anything written before the first
-# prompt is lost, which is why the commands are not simply piped in.
+# Start `node inspect`, send the breakpoints and `c` one at a time, then
+# hand the keyboard over.
+#
+# The commands are not simply piped in, for two reasons seen in practice:
+# anything written before the debugger is ready is lost, and a prompt is
+# shown as soon as it connects, a moment before the program has stopped on
+# its first line. So nothing is sent until "Break on start" has been
+# printed, and each command waits for the prompt after the one before it.
 runDebugger = (plan, cwd) ->
   child = spawn process.execPath, plan.launch, { cwd, stdio: ['pipe', 'pipe', 'inherit'] }
   queue = [plan.commands..., 'c']
   seen = ''
+  stopped = no
   child.stdout.on 'data', (chunk) ->
     process.stdout.write chunk
     return unless queue?
     seen += chunk
-    return unless seen.endsWith 'debug> '
+    stopped or= /Break on start/.test seen
+    return unless stopped and seen.endsWith 'debug> '
     seen = ''
     if queue.length
       child.stdin.write "#{queue.shift()}\n"
