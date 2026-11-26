@@ -121,9 +121,10 @@ CLOSES =
 # Lay the headings out as sections: each gets a start line, an end line, the
 # Feature and Rule it sits under, and the functions inside it.
 #
-# Scenario comments may be stacked above one piece of code. Stacked headings
-# share that code, so a heading only closes a section once some code has
-# come between the two.
+# Scenario comments may be stacked above one piece of code. Stacked
+# scenarios share that code, so one Scenario comment only closes another
+# once some code has come between the two. A Rule or Feature comment always
+# closes what is above it.
 readSections = (text) ->
   lines = text.split '\n'
   headings = readHeadings text
@@ -144,7 +145,7 @@ readSections = (text) ->
     end = last
     for next in headings[position + 1..]
       continue unless next.kind in CLOSES[heading.kind]
-      continue unless hasCodeBetween heading.line, next.line
+      continue if next.kind is 'Scenario' and not hasCodeBetween heading.line, next.line
       end = next.line - 1
       break
     end -= 1 while end > heading.line and /^\s*$/.test lines[end - 1]

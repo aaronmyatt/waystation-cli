@@ -50,7 +50,10 @@
 
 fs = require 'node:fs'
 path = require 'node:path'
-{ runStages, openDb } = require './big_helpers'
+{
+  runStages, jpGet, P, openDb
+  resolveFlowId, loadAggregate, generateFlowMarkdown, showInTerminal
+} = require './big_helpers'
 
 # Feature: List flows
 #
@@ -252,6 +255,52 @@ openAndApplySchema = (ctx, deps) ->
   db.applySchema deps.schemaPath
   { ctx..., db }
 
+# Feature: Show a flow
+#
+# `way show` re-walks a saved route: the flow as Markdown, drawn in the
+# terminal. --json and --raw give the same flow to scripts.
+
+# Rule: A flow is named by its id or part of its name
+
+# Scenario: No flow named
+# Finding the flow is `resolveFlowId`, a helper: Export a flow finds flows
+# the same way.
+showFlow = (input, deps) ->
+  throw new Error 'show: missing <flowId> argument' unless input.flow
+  db = openDb deps
+  aggregate = loadAggregate db, resolveFlowId db, input.flow
+  return { stdout: "#{JSON.stringify aggregate, null, 2}\n" } if input.json
+  return { stdout: rawSummary aggregate } if input.raw
+  showInTerminal generateFlowMarkdown(aggregate, { export: no, noInlineLinks: yes }), deps
+
+# Rule: The default view is Markdown through the best renderer installed
+#
+# Both halves are helpers, because `way export --pretty` uses them too:
+# `generateFlowMarkdown` writes the Markdown, with no links in the headings,
+# and `showInTerminal` tries glow, then bat, then the built-in renderer, and
+# last prints the Markdown as it is.
+
+# Rule: --json and --raw are for scripts
+
+# Scenario: Print a field summary with --raw
+# A step with a title or a note is stored as a note that also points at its
+# code, so it is listed as "[note]" and its title, not as its file.
+rawSummary = (aggregate) ->
+  lines = ["# #{jpGet aggregate, P.flowName}", "  id: #{jpGet aggregate, P.flowId}"]
+  description = jpGet aggregate, P.flowDescription
+  lines.push "  description: #{description}" if description
+  lines.push "  updated_at: #{jpGet aggregate, P.flowUpdatedAt}", ''
+  steps = jpGet(aggregate, P.matches) ? []
+  lines.push "Steps (#{steps.length}):"
+  for step, index in steps
+    kind = jpGet aggregate, P.matchKind index
+    what = if kind is 'match'
+      "#{jpGet aggregate, P.matchFilePath index}:#{jpGet aggregate, P.matchLineNo index}"
+    else
+      jpGet(aggregate, P.stepTitle index) or '(untitled)'
+    lines.push "  #{index + 1}. [#{kind}] #{what}"
+  lines.join('\n') + '\n'
+
 # Feature: Sync flows
 #
 # Sync is not built. The command only says so, and exits with status 2 so a
@@ -277,6 +326,7 @@ module.exports = {
   setUpDatabase, resolvePaths, ensureStorageDir, createTimestampedBackup, cleanupOldBackups
   removeBackup, addFlowsColumnIfMissing, ensureLocalOnlyColumn, ensureSyncedAtColumn
   cleanupOrphanedFlowMatches, ensureSqlite3Available, openAndApplySchema
+  showFlow, rawSummary
   syncFlows
 }
 

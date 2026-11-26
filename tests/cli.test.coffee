@@ -56,6 +56,24 @@ scenarios 'Use way from the terminal',
       # The option may stand before the command too.
       assert.deepEqual runWay(['--db', other, 'list', '--plain'], { env }), listed
 
+  'An error is one line': ->
+    withWorld (world) ->
+      env = { HOME: world.home }
+      runWay ['init'], { env }
+      result = runWay ['show', 'zzz'], { env }
+      assert.deepEqual result, { code: 1, stdout: '', stderr: 'Error: No flow found matching "zzz"\n' }
+
+  'Show the stack with -v': ->
+    withWorld (world) ->
+      env = { HOME: world.home }
+      runWay ['init'], { env }
+      result = runWay ['show', 'zzz', '-v'], { env }
+      assert.equal result.code, 1
+      lines = result.stderr.trimEnd().split '\n'
+      assert.equal lines[0], 'Error: No flow found matching "zzz"'
+      assert.ok lines.length > 2
+      assert.match lines[2], /^\s+at /
+
   'An unknown command': ->
     result = runWay ['frob']
     assert.equal result.code, 1

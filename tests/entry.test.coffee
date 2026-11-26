@@ -82,6 +82,20 @@ describe 'The finder', ->
     assert.equal out[0], 'src/big.coffee:12-13  Feature: Browse the shop from the keyboard'
     assert.match out.join('\n'), /Done wholly at the edge/
 
+  it 'ends a Rule at the next Rule, even with no code between them', ->
+    big = """
+      # Feature: Show a flow
+      # Rule: Drawn by the best renderer
+      # The code is in the helpers.
+
+      # Rule: For scripts
+      rawSummary = (flow) -> flow
+    """
+    stories = [{ name: 'Show a flow', rules: [{ name: 'Drawn by the best renderer' }, { name: 'For scripts' }], scenarios: [] }]
+    { out } = entry.lookup { query: 'Drawn by the best renderer', bigText: big, stories }
+    assert.equal out[0], 'src/big.coffee:2-3  Rule: Drawn by the best renderer'
+    assert.match out.join('\n'), /No functions here/
+
   it 'fails on a name nothing matches', ->
     { code, err } = look 'Refund a code'
     assert.equal code, 1

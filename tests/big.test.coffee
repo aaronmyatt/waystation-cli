@@ -49,6 +49,51 @@ addNoteSteps = (db, flowId, count, archived = 0) ->
       ["#{flowId}-step-#{index}", flowId, index, 'note', "content-#{index}", (if index >= count - archived then 1 else 0)]
   return
 
+# Store a step that points at code, as `way add` would. With a `title` or a
+# `body` it is stored the way `way add --title/--desc` stores it: as a note
+# that also points at the code.
+addCodeStep = (db, flowId, index, step) ->
+  matchId = "#{flowId}-match-#{index}"
+  meta = step.meta ? {
+    context_lines: step.lines ? ['const before = 1;', 'boot();', 'const after = 2;']
+    context_start_line: (step.line ? 5) - 1
+    matched_index_in_context: 1
+    language: step.language ? 'typescript'
+  }
+  db.run """
+    INSERT INTO matches (id, line, file_path, repo_relative_file_path, file_name, line_no,
+                         grep_meta, git_repo_root, git_commit_sha, git_branch)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  """, [
+    matchId, step.text ? "boot(); // #{flowId} #{index}", step.file ? '/work/demo/src/server.ts', step.relative ? 'src/server.ts',
+    'server.ts', step.line ? 5, (if meta then JSON.stringify meta else null),
+    step.repo ? 'acme/demo', step.sha ? 'abc1234', step.branch ? 'main'
+  ]
+  noted = step.title? or step.body?
+  if noted
+    db.run 'INSERT INTO step_contents (id, kind, title, body) VALUES (?, ?, ?, ?)',
+      ["#{flowId}-content-#{index}", 'note', step.title ? null, step.body ? null]
+  db.run """
+    INSERT INTO flow_matches (id, flows_id, matches_id, order_index, content_kind, content_id, archived)
+    VALUES (?, ?, ?, ?, ?, ?, 0)
+  """, [
+    "#{flowId}-step-#{index}", flowId, matchId, index
+    (if noted then 'note' else 'match'), (if noted then "#{flowId}-content-#{index}" else matchId)
+  ]
+  return
+
+# A stand-in for `deps.run` that keeps every call. Only the programs named
+# in `working` succeed.
+fakeRun = (working = []) ->
+  calls = []
+  run = (command, args, options = {}) ->
+    calls.push { command, args, input: options.input }
+    { ok: command in working, stdout: '', stderr: '' }
+  { calls, run }
+
+# The name of the flow a `show` call shows.
+shownName = (world, flow) -> JSON.parse(way.showFlow({ flow, json: yes }, world.deps).stdout).flow.name
+
 # ── List flows ───────────────────────────────────────────────────────────
 
 BOOT = '3f2a9c1e-5b7d-4e2a-9c61-0d8e4f7a1b23'
@@ -281,6 +326,133 @@ scenarios 'Set up the database',
       ]
       # Without -v, `deps.log` is silent and this one line is all there is.
       assert.equal result.stdout, "Initialised at #{world.dbPath}\n"
+
+# ── Show a flow ──────────────────────────────────────────────────────────
+
+# "Server boot path", with one step at src/server.ts line 5, titled "Boot".
+withBootFlow = (body) ->
+  withDatabase (world, db) ->
+    addFlow db, { id: BOOT, name: 'Server boot path', description: 'Auto-created flow for match', updated_at: '2026-11-26 14:58:21' }
+    addCodeStep db, BOOT, 0, { title: 'Boot' }
+    body world, db
+
+scenarios 'Show a flow',
+  'Show by id': ->
+    withBootFlow (world, db) ->
+      assert.equal shownName(world, BOOT), 'Server boot path'
+      # A word that is one flow's id picks it, though a newer name holds the word.
+      addFlow db, { id: 'boot', name: 'Short id', updated_at: '2026-01-01 00:00:00' }
+      assert.equal shownName(world, 'boot'), 'Short id'
+
+  'Show by part of the name': ->
+    withBootFlow (world, db) ->
+      assert.equal shownName(world, 'boot'), 'Server boot path'
+      assert.equal shownName(world, 'BOOT'), 'Server boot path'
+      addFlow db, { id: 'newer', name: 'Reboot loop', updated_at: '2026-11-27 08:00:00' }
+      addFlow db, { id: 'older', name: 'Boot notes', updated_at: '2026-11-20 08:00:00' }
+      assert.equal shownName(world, 'boot'), 'Reboot loop'
+
+  'No flow matches': ->
+    withBootFlow (world, db) ->
+      assert.throws (-> way.showFlow { flow: 'zzz' }, world.deps), { message: 'No flow found matching "zzz"' }
+      addFlow db, { id: 'gone', name: 'Archived zzz', updated_at: '2026-11-27 08:00:00', archived: 1 }
+      assert.throws (-> way.showFlow { flow: 'zzz' }, world.deps), { message: 'No flow found matching "zzz"' }
+      assert.throws (-> way.showFlow { flow: 'gone' }, world.deps), { message: 'No flow found matching "gone"' }
+
+  'No flow named': ->
+    withBootFlow (world) ->
+      assert.throws (-> way.showFlow {}, world.deps), { message: 'show: missing <flowId> argument' }
+
+  'Render with glow': ->
+    withBootFlow (world) ->
+      fake = fakeRun ['glow', 'bat']
+      result = way.showFlow { flow: 'Server boot' }, world.depsWith { run: fake.run }
+      assert.deepEqual result, {}
+      assert.equal fake.calls.length, 1
+      [glow] = fake.calls
+      assert.deepEqual [glow.command, glow.args], ['glow', ['-']]
+      assert.match glow.input, /^# Server boot path\n/
+      assert.match glow.input, /\n## Boot\n/
+      assert.match glow.input, /\nsrc\/server\.ts \+5\n```typescript\n   4: const before = 1;\n   5: boot\(\);\n/
+      assert.ok not glow.input.includes 'github.com'
+
+  'Fall back to bat': ->
+    withBootFlow (world) ->
+      fake = fakeRun ['bat']
+      result = way.showFlow { flow: 'Server boot' }, world.depsWith { run: fake.run }
+      assert.deepEqual result, {}
+      assert.deepEqual (call.command for call in fake.calls), ['glow', 'bat']
+      assert.deepEqual fake.calls[1].args, ['-l', 'md', '--style=plain', '--paging=never', '--wrap=never']
+      assert.equal fake.calls[1].input, fake.calls[0].input
+
+  'Fall back to the built-in renderer': ->
+    withBootFlow (world) ->
+      fake = fakeRun []
+      result = way.showFlow { flow: 'Server boot' }, world.depsWith { run: fake.run }
+      assert.equal result.stderr, undefined
+      assert.match result.stdout, /Server boot path/
+      assert.match result.stdout, /Boot/
+      assert.ok result.stdout.endsWith '\n'
+      # Drawn, not passed through: the Markdown heading marks are restyled.
+      assert.notEqual result.stdout, "#{fake.calls[0].input}\n"
+
+  'Fall back to plain Markdown': ->
+    withBootFlow (world) ->
+      fake = fakeRun []
+      broken = -> throw new Error 'no renderer'
+      result = way.showFlow { flow: 'Server boot' }, world.depsWith { run: fake.run, renderer: broken }
+      assert.equal result.stderr, '[render] in-process renderer failed (no renderer); falling back to raw output.\n'
+      assert.equal result.stdout, "#{fake.calls[0].input}\n"
+
+  'Print the stored rows with --json': ->
+    withDatabase (world, db) ->
+      addFlow db, { id: BOOT, name: 'Server boot path', updated_at: '2026-11-26 14:58:21' }
+      addCodeStep db, BOOT, 0, {}
+      addCodeStep db, BOOT, 1, { title: 'Boot', body: 'Why it matters.' }
+      { stdout } = way.showFlow { flow: 'Server boot', json: yes }, world.deps
+      shown = JSON.parse stdout
+      assert.equal stdout, JSON.stringify(shown, null, 2) + '\n'
+      assert.deepEqual Object.keys(shown), ['flow', 'matches']
+      assert.equal shown.flow.updated_at, '2026-11-26 14:58:21'
+      assert.equal Object.keys(shown.flow)[0], 'name'
+      [plain, noted] = shown.matches
+      assert.deepEqual Object.keys(plain),
+        ['flow_match_id', 'flows_id', 'matches_id', 'order_index', 'content_kind', 'content_id', 'updated_at', 'match']
+      assert.deepEqual [plain.order_index, noted.order_index], [0, 1]
+      assert.strictEqual plain.match.line_no, 5
+      assert.ok path.isAbsolute plain.match.file_path
+      assert.equal typeof plain.match.grep_meta, 'string'
+      assert.equal JSON.parse(plain.match.grep_meta).language, 'typescript'
+      assert.deepEqual [noted.step_content.title, noted.step_content.body], ['Boot', 'Why it matters.']
+      assert.equal noted.content_kind, 'note'
+
+  'Print a field summary with --raw': ->
+    withDatabase (world, db) ->
+      addFlow db, { id: BOOT, name: 'Server boot path', description: 'Auto-created flow for match', updated_at: '2026-11-26 14:58:21' }
+      addCodeStep db, BOOT, 0, {}
+      addCodeStep db, BOOT, 1, { title: 'Boot' }
+      assert.equal way.showFlow({ flow: 'Server boot', raw: yes }, world.deps).stdout, """
+        # Server boot path
+          id: #{BOOT}
+          description: Auto-created flow for match
+          updated_at: 2026-11-26 14:58:21
+
+        Steps (2):
+          1. [match] /work/demo/src/server.ts:5
+          2. [note] Boot
+
+      """
+      addFlow db, { id: 'bare', name: 'Bare', updated_at: '2026-11-26 15:00:00' }
+      addCodeStep db, 'bare', 0, { body: 'A note with no title.' }
+      bare = way.showFlow({ flow: 'bare', raw: yes }, world.deps).stdout
+      assert.ok not bare.includes 'description:'
+      assert.match bare, /\n  1\. \[note\] \(untitled\)\n$/
+
+  '--json wins over --raw': ->
+    withBootFlow (world) ->
+      both = way.showFlow { flow: 'Server boot', json: yes, raw: yes }, world.deps
+      assert.deepEqual both, way.showFlow { flow: 'Server boot', json: yes }, world.deps
+      assert.equal JSON.parse(both.stdout).flow.name, 'Server boot path'
 
 # ── Sync flows ───────────────────────────────────────────────────────────
 
