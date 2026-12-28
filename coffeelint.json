@@ -1,0 +1,4 @@
+{
+  "max_line_length": { "value": 100, "level": "warn" },
+  "no_nested_string_interpolation": { "level": "ignore" }
+}

@@ -1,7 +1,3 @@
-# Deno
-.deno/
-deno.lock
-
 # Test artifacts
 /tmp/
 *.db
@@ -22,3 +18,6 @@ backlog/
 # Built / generated
 dist/
 coverage/
+
+# Node
+node_modules/

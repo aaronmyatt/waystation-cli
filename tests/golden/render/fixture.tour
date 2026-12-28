@@ -1,0 +1,100 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "How way export renders a flow",
+  "description": "From CLI flag to rendered text: the path a flow takes through `way export`.",
+  "ref": "68a2e62b7694de882c747af1372af71f675364e9",
+  "steps": [
+    {
+      "title": "CLI dispatch",
+      "description": "The `export` case forwards parsed flags to `exportCommand`. No domain logic lives here.",
+      "file": "src/cli.ts",
+      "line": 124,
+      "selection": {
+        "start": {
+          "line": 116,
+          "character": 1
+        },
+        "end": {
+          "line": 124,
+          "character": 15
+        }
+      }
+    },
+    {
+      "title": "Command delegates to the pipeline",
+      "description": "Thin command, fat pipeline. The command only resolves the flow id and picks **render options**.",
+      "file": "src/commands/export.ts",
+      "line": 39
+    },
+    {
+      "title": "Three composable stages",
+      "description": "Each stage takes the context and returns it enriched:\n\n- `loadAggregate` reads the flow from SQLite\n- `renderMarkdownBody` turns it into text\n- `maybeApplyFrontmatter` prepends the JSON blob",
+      "file": "src/pipelines/exportMarkdown.ts",
+      "line": 49,
+      "selection": {
+        "start": {
+          "line": 46,
+          "character": 1
+        },
+        "end": {
+          "line": 49,
+          "character": 32
+        }
+      }
+    },
+    {
+      "title": "One row per step",
+      "description": "The canonical query. Steps come back ordered by `order_index`, with match and note data nested as JSON.",
+      "file": "src/pipelines/buildFlowAggregate.ts",
+      "line": 100
+    },
+    {
+      "title": "Rows become a FlowAggregate",
+      "description": "Nested JSON blobs are parsed, then appended through a JSON pointer. This object is the *format-neutral* input every renderer reads.",
+      "file": "src/pipelines/buildFlowAggregate.ts",
+      "line": 141,
+      "selection": {
+        "start": {
+          "line": 126,
+          "character": 1
+        },
+        "end": {
+          "line": 141,
+          "character": 4
+        }
+      }
+    },
+    {
+      "title": "The renderer is a pure function",
+      "description": "Aggregate in, string out. A new format is a sibling of this function. See the [CommonMark spec](https://commonmark.org/) for the output target.",
+      "file": "src/flows/markdown.ts",
+      "line": 75
+    },
+    {
+      "title": "Code context becomes a fenced block",
+      "description": "Line numbers are baked into the text here, so the fence language hint is all a viewer gets for colour.",
+      "file": "src/flows/markdown.ts",
+      "line": 152,
+      "selection": {
+        "start": {
+          "line": 145,
+          "character": 1
+        },
+        "end": {
+          "line": 152,
+          "character": 23
+        }
+      }
+    },
+    {
+      "title": "Terminal pretty-print",
+      "description": "With `--pretty`, markdown goes through the glow / bat / marked-terminal fallback chain.",
+      "file": "src/flows/renderTerminal.ts",
+      "line": 43
+    },
+    {
+      "title": "Where a new format plugs in",
+      "description": "A note-only step: no file behind it.\n\n1. Add a sibling renderer next to `generateFlowMarkdown`\n2. Pick it in the render stage\n3. Leave the aggregate query alone"
+    }
+  ]
+}

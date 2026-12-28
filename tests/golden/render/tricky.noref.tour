@@ -1,0 +1,131 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "Tricky <b> \"flow\" \\ </style> --> name",
+  "description": "With `code`, **bold**, *em*, a [link](https://example.com) and <i>.",
+  "steps": [
+    {
+      "title": "C family: comments, strings, calls, types",
+      "description": "Short.",
+      "file": "src/a.ts",
+      "line": 13
+    },
+    {
+      "title": "Python",
+      "description": "Python",
+      "file": "tools/x.py",
+      "line": 8
+    },
+    {
+      "title": "SQL is case-blind",
+      "description": "SQL is case-blind",
+      "file": "db/q.sql",
+      "line": 1
+    },
+    {
+      "title": "app.yaml:4",
+      "description": "app.yaml:4",
+      "file": "conf/app.yaml",
+      "line": 4
+    },
+    {
+      "title": "run:1",
+      "description": "run:1",
+      "file": "bin/run",
+      "line": 1
+    },
+    {
+      "title": "x.rb:1",
+      "description": "x.rb:1",
+      "file": "lib/x.rb",
+      "line": 1
+    },
+    {
+      "title": "Legacy context shape",
+      "description": "Old rows.",
+      "file": "/w/old.go",
+      "line": 20
+    },
+    {
+      "title": "Broken grep_meta falls back to the line",
+      "description": "Broken grep_meta falls back to the line",
+      "file": "src/b.ts",
+      "line": 6,
+      "selection": {
+        "start": {
+          "line": 5,
+          "character": 1
+        },
+        "end": {
+          "line": 6,
+          "character": 4
+        }
+      }
+    },
+    {
+      "title": "No context at all",
+      "description": "No context at all",
+      "file": "src/c.unknownlang",
+      "line": 1
+    },
+    {
+      "title": "Focal index out of range",
+      "description": "Focal index out of range",
+      "file": "src/d.ts",
+      "line": 1
+    },
+    {
+      "title": "Every note construct <b> [x] `c<d>`",
+      "description": "Para one **bold** *em* `code<x>` [ok](https://a.example/x?y=1&z=2) [bad](javascript:alert(1))\ncontinues here snake_case_name.\n\n- item one\n* item `two`\n\n1. first\n2) second\n\n---\n\n```sh\necho \"<b>\" && echo ```\n```\n\nAfter <!-- _class: x --> and <style>p{}</style>."
+    },
+    {
+      "title": "Range capture, longer than a slide",
+      "description": "A range.",
+      "file": "src/e.ts",
+      "line": 139,
+      "selection": {
+        "start": {
+          "line": 100,
+          "character": 1
+        },
+        "end": {
+          "line": 139,
+          "character": 33
+        }
+      }
+    },
+    {
+      "title": "Trimmed around the focal line",
+      "description": "Trim.",
+      "file": "src/e.ts",
+      "line": 231
+    },
+    {
+      "title": "A note too long to share a slide with its code",
+      "description": "Line 0 word word word word word word word word word word word word word word \n\nLine 1 word word word word word word word word word word word word word word \n\nLine 2 word word word word word word word word word word word word word word \n\nLine 3 word word word word word word word word word word word word word word \n\nLine 4 word word word word word word word word word word word word word word \n\nLine 5 word word word word word word word word word word word word word word \n\nLine 6 word word word word word word word word word word word word word word \n\nLine 7 word word word word word word word word word word word word word word \n\nLine 8 word word word word word word word word word word word word word word \n\nLine 9 word word word word word word word word word word word word word word \n\nLine 10 word word word word word word word word word word word word word word \n\nLine 11 word word word word word word word word word word word word word word \n\nLine 12 word word word word word word word word word word word word word word \n\nLine 13 word word word word word word word word word word word word word word \n\nLine 14 word word word word word word word word word word word word word word \n\nLine 15 word word word word word word word word word word word word word word",
+      "file": "src/f.ts",
+      "line": 5
+    },
+    {
+      "title": "Code that contains a fence",
+      "description": "Code that contains a fence",
+      "file": "src/g.ts",
+      "line": 1
+    },
+    {
+      "title": "Filler 0",
+      "description": "Note."
+    },
+    {
+      "title": "Filler 1",
+      "description": "Note."
+    },
+    {
+      "title": "Filler 2",
+      "description": "Note."
+    },
+    {
+      "title": "Filler 3",
+      "description": "Note."
+    }
+  ]
+}

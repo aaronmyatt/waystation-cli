@@ -1,0 +1,65 @@
+{
+  "name": "One",
+  "description": "",
+  "descriptionSpans": [],
+  "repo": null,
+  "branch": null,
+  "commit": null,
+  "updatedAt": null,
+  "files": [
+    "src/cli.ts"
+  ],
+  "steps": [
+    {
+      "n": 1,
+      "body": "The `export` case forwards parsed flags to `exportCommand`. No domain logic lives here.",
+      "blocks": [
+        {
+          "t": "p",
+          "spans": [
+            {
+              "t": "text",
+              "v": "The "
+            },
+            {
+              "t": "code",
+              "v": "export"
+            },
+            {
+              "t": "text",
+              "v": " case forwards parsed flags to "
+            },
+            {
+              "t": "code",
+              "v": "exportCommand"
+            },
+            {
+              "t": "text",
+              "v": ". No domain logic lives here."
+            }
+          ]
+        }
+      ],
+      "title": "CLI dispatch",
+      "file": "src/cli.ts",
+      "line": 116,
+      "endLine": 124,
+      "ref": "src/cli.ts:116-124",
+      "url": "https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/cli.ts#L116-L124",
+      "lang": "typescript",
+      "lines": [
+        "      case 'export':",
+        "        await exportCommand(rest[0], {",
+        "          ...common,",
+        "          out: args.out,",
+        "          frontmatter: args.frontmatter,",
+        "          exportLinks: args['export-links'],",
+        "          pretty: args.pretty,",
+        "        });",
+        "        break;"
+      ],
+      "startLine": 116,
+      "hitIndex": -1
+    }
+  ]
+}

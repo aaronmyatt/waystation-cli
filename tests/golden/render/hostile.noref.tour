@@ -1,0 +1,12 @@
+{
+  "$schema": "https://aka.ms/codetour-schema",
+  "title": "<script>alert(1)</script> \"q\"",
+  "steps": [
+    {
+      "title": "say \"hi\" <b> # & `x`",
+      "description": "[bad](javascript:alert(1)) <img src=x>",
+      "file": "a.ts",
+      "line": 1
+    }
+  ]
+}

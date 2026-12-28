@@ -1,0 +1,39 @@
+%% Waystation flow: How way export renders a flow
+flowchart TD
+  subgraph f1["src/cli.ts"]
+    s1["1 · CLI dispatch<br/>L116-124"]
+  end
+  subgraph f2["src/commands/export.ts"]
+    s2["2 · Command delegates to the pipeline<br/>L39"]
+  end
+  subgraph f3["src/pipelines/exportMarkdown.ts"]
+    s3["3 · Three composable stages<br/>L46-49"]
+  end
+  subgraph f4["src/pipelines/buildFlowAggregate.ts"]
+    s4["4 · One row per step<br/>L100"]
+    s5["5 · Rows become a FlowAggregate<br/>L126-141"]
+  end
+  subgraph f5["src/flows/markdown.ts"]
+    s6["6 · The renderer is a pure function<br/>L75"]
+    s7["7 · Code context becomes a fenced block<br/>L145-152"]
+  end
+  subgraph f6["src/flows/renderTerminal.ts"]
+    s8["8 · Terminal pretty-print<br/>L43"]
+  end
+  s9(["9 · Where a new format plugs in"])
+  s1 --> s2
+  s2 --> s3
+  s3 --> s4
+  s4 --> s5
+  s5 --> s6
+  s6 --> s7
+  s7 --> s8
+  s8 --> s9
+  click s1 href "https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/cli.ts#L116-L124" _blank
+  click s2 href "https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/commands/export.ts#L39" _blank
+  click s3 href "https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/pipelines/exportMarkdown.ts#L46-L49" _blank
+  click s4 href "https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/pipelines/buildFlowAggregate.ts#L100" _blank
+  click s5 href "https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/pipelines/buildFlowAggregate.ts#L126-L141" _blank
+  click s6 href "https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/flows/markdown.ts#L75" _blank
+  click s7 href "https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/flows/markdown.ts#L145-L152" _blank
+  click s8 href "https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/flows/renderTerminal.ts#L43" _blank

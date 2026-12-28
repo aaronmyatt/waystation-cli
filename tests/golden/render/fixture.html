@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>How way export renders a flow</title>
+<style>
+:root{
+  --bg:#faf9f6;--ink:#1c1b19;--muted:#6b675f;--line:#e2ded5;
+  --accent:#0f766e;--accent-soft:rgba(15,118,110,.11);--on-accent:#fff;
+  --code-bg:#f3f1eb;
+  --c:#8a857a;--s:#a1420f;--n:#955a00;--k:#6b3fd4;--f:#1f55c9;--t:#0f766e;
+  --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+}
+@media screen and (prefers-color-scheme:dark){:root{
+  --bg:#111416;--ink:#e8e6e1;--muted:#9c978d;--line:#2a2f33;
+  --accent:#4fd1c5;--accent-soft:rgba(79,209,197,.15);--on-accent:#0b1213;
+  --code-bg:#0c0f11;
+  --c:#7b8188;--s:#f2a68a;--n:#f0c070;--k:#c0a5ff;--f:#8db4ff;--t:#6fe0d0;
+}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--sans);-webkit-text-size-adjust:100%}
+a{color:var(--accent)}
+.page{max-width:1120px;margin:0 auto;padding:56px 24px 96px;display:grid;grid-template-columns:230px minmax(0,1fr);gap:56px}
+.rail{position:sticky;top:32px;align-self:start;max-height:calc(100vh - 64px);overflow:auto;font-size:13.5px}
+.rail-title{margin:0 0 10px;font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.rail ol{list-style:none;margin:0;padding:0}
+.rail a{display:flex;gap:10px;padding:5px 8px;border-radius:6px;color:var(--muted);text-decoration:none;line-height:1.35}
+.rail a:hover{color:var(--ink);background:var(--accent-soft)}
+.rail .n{flex:none;width:1.4em;text-align:right;font-variant-numeric:tabular-nums;color:var(--accent);font-weight:600}
+.eyebrow{margin:0 0 10px;font-size:12px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+h1{margin:0;font-size:clamp(28px,4.2vw,40px);line-height:1.15;letter-spacing:-.015em;text-wrap:balance}
+.desc{margin:14px 0 0;max-width:62ch;color:var(--muted);font-size:17px}
+.desc code,.note code{font:.88em var(--mono);background:var(--code-bg);padding:.12em .38em;border-radius:4px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 0}
+.chip{font-size:12.5px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+.chip.mono{font-family:var(--mono)}
+.steps{list-style:none;margin:48px 0 0;padding:0}
+.step{position:relative;padding:0 0 44px 56px;scroll-margin-top:24px}
+.step::before{content:"";position:absolute;left:15px;top:40px;bottom:4px;width:2px;background:var(--line)}
+.step:last-child{padding-bottom:0}
+.step:last-child::before{display:none}
+.badge{position:absolute;left:0;top:0;width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;font-size:14px;font-weight:650;font-variant-numeric:tabular-nums}
+h2{margin:0;padding-top:2px;font-size:20px;line-height:1.35;letter-spacing:-.005em}
+.loc{display:inline-block;margin-top:4px;font:12.5px var(--mono);color:var(--muted);text-decoration:none;overflow-wrap:anywhere}
+a.loc:hover{color:var(--accent)}
+.note{margin-top:10px;max-width:68ch}
+.note p{margin:.55em 0}
+.note ul,.note ol{margin:.55em 0;padding-left:1.3em}
+.note li{margin:.2em 0}
+.inline-code{margin:.7em 0;padding:10px 14px;background:var(--code-bg);border-radius:8px;overflow-x:auto;font:13px/1.55 var(--mono)}
+.code{margin-top:16px;border:1px solid var(--line);border-radius:10px;background:var(--code-bg);overflow:hidden}
+.code summary{display:flex;align-items:center;gap:10px;padding:8px 14px;cursor:pointer;font:12px var(--mono);color:var(--muted);list-style:none}
+.code summary::-webkit-details-marker{display:none}
+.code summary::before{content:"▸";font-size:10px;transition:transform .12s}
+.code[open] summary::before{transform:rotate(90deg)}
+.code .path{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.code .lang{flex:none;opacity:.8}
+.code pre{margin:0;padding:10px 0;border-top:1px solid var(--line);overflow-x:auto;font:13px/1.65 var(--mono);tab-size:2}
+.code code{display:inline-block;min-width:100%}
+.ln{display:block;padding-right:18px;white-space:pre}
+.ln::before{content:attr(data-n);display:inline-block;width:3.4em;margin-right:16px;text-align:right;color:var(--muted);opacity:.65;user-select:none;-webkit-user-select:none}
+.ln.hit{background:var(--accent-soft);box-shadow:inset 3px 0 0 var(--accent)}
+.ln.hit::before{color:var(--accent);opacity:1;font-weight:600}
+.c{color:var(--c);font-style:italic}.s{color:var(--s)}.n{color:var(--n)}.k{color:var(--k)}.f{color:var(--f)}.t{color:var(--t)}
+footer{margin-top:56px;padding-top:16px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+@media (max-width:900px){.page{display:block;padding:36px 18px 72px}.rail{display:none}.step{padding-left:46px}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.code summary::before{transition:none}}
+@media print{
+  :root{--bg:#fff;--code-bg:#f5f4f0;--line:#d8d4cb}
+  html{scroll-behavior:auto}
+  body{background:#fff;font-size:10pt;line-height:1.5;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  a{text-decoration:none}
+  .page{display:block;max-width:none;padding:0}
+  .rail{display:none}
+  .eyebrow{margin-bottom:6pt;font-size:7.5pt}
+  h1{font-size:22pt}
+  .desc{max-width:none;margin-top:8pt;font-size:11.5pt}
+  .meta{gap:5pt;margin-top:10pt}
+  .chip{padding:1.5pt 7pt;font-size:8pt}
+  .steps{margin-top:16pt;padding-top:16pt;border-top:.6pt solid var(--line)}
+  .step{padding:0 0 17pt 30pt}
+  .step::before{display:none}
+  .badge{width:20pt;height:20pt;font-size:9.5pt}
+  h2{padding-top:1.5pt;font-size:12.5pt;break-after:avoid}
+  .loc{margin-top:1pt;font-size:7.8pt;break-after:avoid}
+  .note{max-width:none;margin-top:5pt;break-inside:avoid;break-after:avoid}
+  .note p{margin:.4em 0}
+  .inline-code{font-size:8pt;white-space:pre-wrap}
+  .code{margin-top:8pt;border-width:.6pt;border-radius:5pt;overflow:visible}
+  .code.keep{break-inside:avoid}
+  .code summary{padding:4pt 9pt;font-size:7.5pt;break-after:avoid}
+  .code summary::before{display:none}
+  .code pre{padding:5pt 0;font-size:8pt;line-height:1.45;overflow:visible}
+  .code code{display:block;min-width:0}
+  .ln{padding-left:calc(3.4em + 12pt);text-indent:calc(-3.4em - 12pt);white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid}
+  .ln::before{margin-right:12pt;text-indent:0}
+  footer{margin-top:4pt;padding-top:8pt;font-size:8pt;break-before:avoid}
+}
+@page{size:A4;margin:16mm 16mm 19mm;
+  @bottom-center{content:"How way export renders a flow  \b7  " counter(page) " / " counter(pages);font:7.5pt ui-sans-serif,system-ui,-apple-system,"Segoe UI",Helvetica,Arial,sans-serif;color:#6b675f}
+}
+</style>
+</head>
+<body>
+<div class="page">
+<nav class="rail" aria-label="Steps"><p class="rail-title">Route</p><ol>
+<li><a href="#step-1"><span class="n">1</span><span class="t">CLI dispatch</span></a></li>
+<li><a href="#step-2"><span class="n">2</span><span class="t">Command delegates to the pipeline</span></a></li>
+<li><a href="#step-3"><span class="n">3</span><span class="t">Three composable stages</span></a></li>
+<li><a href="#step-4"><span class="n">4</span><span class="t">One row per step</span></a></li>
+<li><a href="#step-5"><span class="n">5</span><span class="t">Rows become a FlowAggregate</span></a></li>
+<li><a href="#step-6"><span class="n">6</span><span class="t">The renderer is a pure function</span></a></li>
+<li><a href="#step-7"><span class="n">7</span><span class="t">Code context becomes a fenced block</span></a></li>
+<li><a href="#step-8"><span class="n">8</span><span class="t">Terminal pretty-print</span></a></li>
+<li><a href="#step-9"><span class="n">9</span><span class="t">Where a new format plugs in</span></a></li>
+</ol></nav>
+<main>
+<header>
+<p class="eyebrow">Waystation flow</p>
+<h1>How way export renders a flow</h1>
+<p class="desc">From CLI flag to rendered text: the path a flow takes through <code>way export</code>.</p>
+<p class="meta"><span class="chip">aaronmyatt/waystation-cli</span><span class="chip">main</span><span class="chip mono">68a2e62</span><span class="chip">9 steps</span><span class="chip">6 files</span></p>
+</header>
+<ol class="steps">
+<li class="step" id="step-1">
+<span class="badge" aria-hidden="true">1</span>
+<h2>CLI dispatch</h2>
+<a class="loc" href="https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/cli.ts#L116-L124">src/cli.ts:116-124 <span aria-hidden="true">↗</span></a>
+<div class="note"><p>The <code>export</code> case forwards parsed flags to <code>exportCommand</code>. No domain logic lives here.</p></div>
+<details class="code keep" open>
+<summary><span class="path">src/cli.ts:116-124</span><span class="lang">typescript</span></summary>
+<pre><code><span class="ln" data-n="116">      <span class="k">case</span> <span class="s">'export'</span>:</span><span class="ln" data-n="117">        <span class="k">await</span> <span class="f">exportCommand</span>(rest[<span class="n">0</span>], {</span><span class="ln" data-n="118">          ...common,</span><span class="ln" data-n="119">          out: args.out,</span><span class="ln" data-n="120">          frontmatter: args.frontmatter,</span><span class="ln" data-n="121">          exportLinks: args[<span class="s">'export-links'</span>],</span><span class="ln" data-n="122">          pretty: args.pretty,</span><span class="ln" data-n="123">        });</span><span class="ln" data-n="124">        <span class="k">break</span>;</span></code></pre>
+</details>
+</li>
+<li class="step" id="step-2">
+<span class="badge" aria-hidden="true">2</span>
+<h2>Command delegates to the pipeline</h2>
+<a class="loc" href="https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/commands/export.ts#L39">src/commands/export.ts:39 <span aria-hidden="true">↗</span></a>
+<div class="note"><p>Thin command, fat pipeline. The command only resolves the flow id and picks <strong>render options</strong>.</p></div>
+<details class="code keep" open>
+<summary><span class="path">src/commands/export.ts:39</span><span class="lang">typescript</span></summary>
+<pre><code><span class="ln" data-n="36">  <span class="c">// that `way show` uses, so `way export &quot;TASK-161&quot;` works identically.</span></span><span class="ln" data-n="37">  flowId = <span class="k">await</span> <span class="f">resolveFlowId</span>(flowId);</span><span class="ln" data-n="38"></span><span class="ln hit" data-n="39">  <span class="k">const</span> { markdown } = <span class="k">await</span> exportMarkdown.<span class="f">process</span>({</span><span class="ln" data-n="40">    flowId,</span><span class="ln" data-n="41">    frontmatter: opts.frontmatter ?? <span class="k">false</span>,</span><span class="ln" data-n="42">    render: {</span></code></pre>
+</details>
+</li>
+<li class="step" id="step-3">
+<span class="badge" aria-hidden="true">3</span>
+<h2>Three composable stages</h2>
+<a class="loc" href="https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/pipelines/exportMarkdown.ts#L46-L49">src/pipelines/exportMarkdown.ts:46-49 <span aria-hidden="true">↗</span></a>
+<div class="note"><p>Each stage takes the context and returns it enriched:</p>
+<ul><li><code>loadAggregate</code> reads the flow from SQLite</li><li><code>renderMarkdownBody</code> turns it into text</li><li><code>maybeApplyFrontmatter</code> prepends the JSON blob</li></ul></div>
+<details class="code keep" open>
+<summary><span class="path">src/pipelines/exportMarkdown.ts:46-49</span><span class="lang">typescript</span></summary>
+<pre><code><span class="ln" data-n="46"><span class="k">export</span> <span class="k">const</span> exportMarkdown: <span class="t">Pipeline</span>&lt;<span class="t">ExportCtx</span>&gt; = <span class="k">new</span> <span class="t">Pipeline</span>&lt;<span class="t">ExportCtx</span>&gt;()</span><span class="ln" data-n="47">  .<span class="f">pipe</span>(loadAggregate)</span><span class="ln" data-n="48">  .<span class="f">pipe</span>(renderMarkdownBody)</span><span class="ln" data-n="49">  .<span class="f">pipe</span>(maybeApplyFrontmatter);</span></code></pre>
+</details>
+</li>
+<li class="step" id="step-4">
+<span class="badge" aria-hidden="true">4</span>
+<h2>One row per step</h2>
+<a class="loc" href="https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/pipelines/buildFlowAggregate.ts#L100">src/pipelines/buildFlowAggregate.ts:100 <span aria-hidden="true">↗</span></a>
+<div class="note"><p>The canonical query. Steps come back ordered by <code>order_index</code>, with match and note data nested as JSON.</p></div>
+<details class="code keep" open>
+<summary><span class="path">src/pipelines/buildFlowAggregate.ts:100</span><span class="lang">typescript</span></summary>
+<pre><code><span class="ln" data-n="97">     LEFT JOIN matches m ON m.id = fm.matches_id</span><span class="ln" data-n="98">     LEFT JOIN step_contents sc ON sc.id = fm.content_id</span><span class="ln" data-n="99">     WHERE fm.flows_id = ? AND fm.archived = <span class="n">0</span></span><span class="ln hit" data-n="100">     ORDER BY fm.order_index ASC`,</span><span class="ln" data-n="101">    [ctx.flowId],</span><span class="ln" data-n="102">  );</span><span class="ln" data-n="103">  <span class="k">return</span> { ...ctx, rawMatches: rows };</span></code></pre>
+</details>
+</li>
+<li class="step" id="step-5">
+<span class="badge" aria-hidden="true">5</span>
+<h2>Rows become a FlowAggregate</h2>
+<a class="loc" href="https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/pipelines/buildFlowAggregate.ts#L126-L141">src/pipelines/buildFlowAggregate.ts:126-141 <span aria-hidden="true">↗</span></a>
+<div class="note"><p>Nested JSON blobs are parsed, then appended through a JSON pointer. This object is the <em>format-neutral</em> input every renderer reads.</p></div>
+<details class="code keep" open>
+<summary><span class="path">src/pipelines/buildFlowAggregate.ts:126-141</span><span class="lang">typescript</span></summary>
+<pre><code><span class="ln" data-n="126">  <span class="k">for</span> (<span class="k">const</span> row <span class="k">of</span> ctx.rawMatches ?? []) {</span><span class="ln" data-n="127">    <span class="k">const</span> <span class="k">match</span> = row.<span class="k">match</span> ? JSON.<span class="f">parse</span>(row.<span class="k">match</span>) : <span class="k">undefined</span>;</span><span class="ln" data-n="128">    <span class="k">const</span> step_content = row.step_content ? JSON.<span class="f">parse</span>(row.step_content) : <span class="k">undefined</span>;</span><span class="ln" data-n="129">    <span class="k">const</span> state: <span class="t">FlowMatchState</span> = {</span><span class="ln" data-n="130">      flow_match_id: row.flow_match_id,</span><span class="ln" data-n="131">      flows_id: row.flows_id,</span><span class="ln" data-n="132">      matches_id: row.matches_id ?? <span class="k">undefined</span>,</span><span class="ln" data-n="133">      order_index: row.order_index,</span><span class="ln" data-n="134">      content_kind: row.content_kind,</span><span class="ln" data-n="135">      content_id: row.content_id,</span><span class="ln" data-n="136">      updated_at: row.flow_match_updated_at,</span><span class="ln" data-n="137">      <span class="k">match</span>,</span><span class="ln" data-n="138">      step_content,</span><span class="ln" data-n="139">    };</span><span class="ln" data-n="140">    jp.<span class="f">set</span>(aggregate, P.appendMatch, state);</span><span class="ln" data-n="141">  }</span></code></pre>
+</details>
+</li>
+<li class="step" id="step-6">
+<span class="badge" aria-hidden="true">6</span>
+<h2>The renderer is a pure function</h2>
+<a class="loc" href="https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/flows/markdown.ts#L75">src/flows/markdown.ts:75 <span aria-hidden="true">↗</span></a>
+<div class="note"><p>Aggregate in, string out. A new format is a sibling of this function. See the <a href="https://commonmark.org/">CommonMark spec</a> for the output target.</p></div>
+<details class="code keep" open>
+<summary><span class="path">src/flows/markdown.ts:75</span><span class="lang">typescript</span></summary>
+<pre><code><span class="ln" data-n="72"><span class="c"> * Render the flow aggregate body as Markdown. Does *not* include</span></span><span class="ln" data-n="73"><span class="c"> * frontmatter — call {@linkcode addFrontmatter} separately if you want it.</span></span><span class="ln" data-n="74"><span class="c"> */</span></span><span class="ln hit" data-n="75"><span class="k">export</span> <span class="k">function</span> <span class="f">generateFlowMarkdown</span>(</span><span class="ln" data-n="76">  aggregate: <span class="t">FlowAggregate</span>,</span><span class="ln" data-n="77">  opts: <span class="t">RenderOptions</span> = {},</span><span class="ln" data-n="78">): string {</span></code></pre>
+</details>
+</li>
+<li class="step" id="step-7">
+<span class="badge" aria-hidden="true">7</span>
+<h2>Code context becomes a fenced block</h2>
+<a class="loc" href="https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/flows/markdown.ts#L145-L152">src/flows/markdown.ts:145-152 <span aria-hidden="true">↗</span></a>
+<div class="note"><p>Line numbers are baked into the text here, so the fence language hint is all a viewer gets for colour.</p></div>
+<details class="code keep" open>
+<summary><span class="path">src/flows/markdown.ts:145-152</span><span class="lang">typescript</span></summary>
+<pre><code><span class="ln" data-n="145">        <span class="k">const</span> lang = (grepMeta <span class="k">as</span> { language?: string }).language || <span class="s">'text'</span>;</span><span class="ln" data-n="146">        md += <span class="s">'\n```'</span> + lang + <span class="s">'\n'</span>;</span><span class="ln" data-n="147">        ctxLines.<span class="f">forEach</span>((ln: string, idx: number) =&gt; {</span><span class="ln" data-n="148">          <span class="k">const</span> ln_no = startLine + idx;</span><span class="ln" data-n="149">          <span class="k">const</span> safeLine = <span class="f">String</span>(ln || <span class="s">''</span>).<span class="f">replace</span>(/\r?\n$/, <span class="s">''</span>);</span><span class="ln" data-n="150">          md += <span class="s">`   ${ln_no}: ${safeLine}\n`</span>;</span><span class="ln" data-n="151">        });</span><span class="ln" data-n="152">        md += <span class="s">'```\n'</span>;</span></code></pre>
+</details>
+</li>
+<li class="step" id="step-8">
+<span class="badge" aria-hidden="true">8</span>
+<h2>Terminal pretty-print</h2>
+<a class="loc" href="https://github.com/aaronmyatt/waystation-cli/blob/68a2e62b7694de882c747af1372af71f675364e9/src/flows/renderTerminal.ts#L43">src/flows/renderTerminal.ts:43 <span aria-hidden="true">↗</span></a>
+<div class="note"><p>With <code>--pretty</code>, markdown goes through the glow / bat / marked-terminal fallback chain.</p></div>
+<details class="code keep" open>
+<summary><span class="path">src/flows/renderTerminal.ts:43</span><span class="lang">typescript</span></summary>
+<pre><code><span class="ln" data-n="40"><span class="c"> *</span></span><span class="ln" data-n="41"><span class="c"> * Returns which renderer ended up being used; the caller usually ignores it.</span></span><span class="ln" data-n="42"><span class="c"> */</span></span><span class="ln hit" data-n="43"><span class="k">export</span> <span class="k">async</span> <span class="k">function</span> <span class="f">prettyPrintMarkdown</span>(</span><span class="ln" data-n="44">  md: string,</span><span class="ln" data-n="45">  config: <span class="t">RenderConfig</span> = {},</span><span class="ln" data-n="46">): <span class="t">Promise</span>&lt;<span class="t">RenderOutcome</span>&gt; {</span></code></pre>
+</details>
+</li>
+<li class="step" id="step-9">
+<span class="badge" aria-hidden="true">9</span>
+<h2>Where a new format plugs in</h2>
+
+<div class="note"><p>A note-only step: no file behind it.</p>
+<ol><li>Add a sibling renderer next to <code>generateFlowMarkdown</code></li><li>Pick it in the render stage</li><li>Leave the aggregate query alone</li></ol></div>
+
+</li>
+</ol>
+<footer>Waystation flow · aaronmyatt/waystation-cli · updated 2026-11-23 13:43:51</footer>
+</main>
+</div>
+</body>
+</html>

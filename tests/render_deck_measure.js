@@ -1,5 +1,6 @@
 // ──────────────────────────────────────────────────────────────────────────
-// Browser-side probe for the Marp deck layout test (render_scripts.test.ts).
+// Browser-side probe for the Marp deck layout test (render.test.coffee,
+// "Every slide fits in a real browser").
 //
 // The test builds a deck, appends this script to the page, and loads it in
 // headless Chrome with `--dump-dom`. The script measures every slide and

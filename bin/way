@@ -1,0 +1,6 @@
+#!/usr/bin/env node
+// The `way` launcher. It loads the CoffeeScript compiler's require hook, so
+// the .coffee sources run as they are, then starts the command line.
+// Ref: https://coffeescript.org/#nodejs-usage (coffeescript/register)
+require('coffeescript/register');
+require('../src/cli.coffee').main();

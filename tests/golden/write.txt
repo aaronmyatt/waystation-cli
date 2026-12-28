@@ -1,0 +1,619 @@
+### step: version
+$ way --version
+exit: 0
+### stdout
+0.0.1
+
+### stderr
+
+### step: version-short
+$ way -V
+exit: 0
+### stdout
+0.0.1
+
+### stderr
+
+### step: help
+$ way --help
+exit: 0
+### stdout
+way — waystation CLI
+
+USAGE
+  way <command> [options]
+
+COMMANDS
+  init                                Initialise the local SQLite database.
+  list   [--json] [--plain]           Print all flows.
+  show   <flowId>                     Render the flow via glow/bat/marked-terminal.
+         [--raw] [--json]               --raw: structured fields; --json: aggregate JSON.
+  export <flowId> [--out FILE]        Render a flow as Markdown to stdout/file.
+         [--frontmatter]                Include YAML+JSON frontmatter block.
+         [--no-export-links]            Suppress GitHub permalinks.
+         [--pretty]                     Pipe through glow/bat/marked-terminal (no --out).
+         [--json]                       Render-ready JSON instead of Markdown: steps
+                                        flattened, code context unpacked, notes parsed.
+  add    <path>:<line>[:<endLine>]    Capture a line as a new step.
+         [--flow ID] [--local-only]
+         [--title STR] [--desc STR]     Attach a heading & description.
+  rename <flowId> <newTitle>          Give a flow a meaningful name.
+  sync                                (not yet implemented)
+
+GLOBAL OPTIONS
+  --db   <path>     Use a non-default database file.
+  -v, --verbose     Echo internal log lines.
+  -V, --version     Print version and exit.
+  -h, --help        Show this help.
+
+
+### stderr
+
+### step: no-arguments
+$ way 
+exit: 1
+### stdout
+way — waystation CLI
+
+USAGE
+  way <command> [options]
+
+COMMANDS
+  init                                Initialise the local SQLite database.
+  list   [--json] [--plain]           Print all flows.
+  show   <flowId>                     Render the flow via glow/bat/marked-terminal.
+         [--raw] [--json]               --raw: structured fields; --json: aggregate JSON.
+  export <flowId> [--out FILE]        Render a flow as Markdown to stdout/file.
+         [--frontmatter]                Include YAML+JSON frontmatter block.
+         [--no-export-links]            Suppress GitHub permalinks.
+         [--pretty]                     Pipe through glow/bat/marked-terminal (no --out).
+         [--json]                       Render-ready JSON instead of Markdown: steps
+                                        flattened, code context unpacked, notes parsed.
+  add    <path>:<line>[:<endLine>]    Capture a line as a new step.
+         [--flow ID] [--local-only]
+         [--title STR] [--desc STR]     Attach a heading & description.
+  rename <flowId> <newTitle>          Give a flow a meaningful name.
+  sync                                (not yet implemented)
+
+GLOBAL OPTIONS
+  --db   <path>     Use a non-default database file.
+  -v, --verbose     Echo internal log lines.
+  -V, --version     Print version and exit.
+  -h, --help        Show this help.
+
+
+### stderr
+
+### step: unknown-command
+$ way bogus
+exit: 1
+### stdout
+way — waystation CLI
+
+USAGE
+  way <command> [options]
+
+COMMANDS
+  init                                Initialise the local SQLite database.
+  list   [--json] [--plain]           Print all flows.
+  show   <flowId>                     Render the flow via glow/bat/marked-terminal.
+         [--raw] [--json]               --raw: structured fields; --json: aggregate JSON.
+  export <flowId> [--out FILE]        Render a flow as Markdown to stdout/file.
+         [--frontmatter]                Include YAML+JSON frontmatter block.
+         [--no-export-links]            Suppress GitHub permalinks.
+         [--pretty]                     Pipe through glow/bat/marked-terminal (no --out).
+         [--json]                       Render-ready JSON instead of Markdown: steps
+                                        flattened, code context unpacked, notes parsed.
+  add    <path>:<line>[:<endLine>]    Capture a line as a new step.
+         [--flow ID] [--local-only]
+         [--title STR] [--desc STR]     Attach a heading & description.
+  rename <flowId> <newTitle>          Give a flow a meaningful name.
+  sync                                (not yet implemented)
+
+GLOBAL OPTIONS
+  --db   <path>     Use a non-default database file.
+  -v, --verbose     Echo internal log lines.
+  -V, --version     Print version and exit.
+  -h, --help        Show this help.
+
+
+### stderr
+Unknown command: bogus
+
+
+### step: sync
+$ way sync
+exit: 2
+### stdout
+
+### stderr
+sync is not yet implemented. Push/pull HTTP wiring lands in a follow-up — see src/pipelines/sync.ts for the shape of the future contexts.
+
+### step: list-before-init
+$ way list
+exit: 1
+### stdout
+
+### stderr
+Error: sqlite3 error (exit 1): Error: unable to open database "/golden/home/.waystation/way.db": unable to open database file
+
+### step: init
+$ way init
+exit: 0
+### stdout
+Initialised at /golden/home/.waystation/way.db
+
+### stderr
+
+### step: init-again
+$ way init
+exit: 0
+### stdout
+Initialised at /golden/home/.waystation/way.db
+
+### stderr
+
+### step: init-verbose
+$ way init -v
+exit: 0
+### stdout
+[init] Backup created: /golden/home/.waystation/way-backup-<ms>.db
+[sqlite] Initialised with WAL mode
+[sqlite] Applying schema from file: <repo>/schema.sql
+[sqlite] Schema applied successfully
+Initialised at /golden/home/.waystation/way.db
+
+### stderr
+
+### step: init-other-db
+$ way init --db $ROOT/alt/way.db
+exit: 0
+### stdout
+Initialised at /golden/alt/way.db
+
+### stderr
+
+### step: list-empty
+$ way list
+exit: 0
+### stdout
+No flows yet. Try `way add <path>:<line>` to create one.
+
+### stderr
+
+### step: list-empty-plain
+$ way list --plain
+exit: 0
+### stdout
+
+### stderr
+
+### step: list-empty-json
+$ way list --json
+exit: 0
+### stdout
+[]
+
+### stderr
+
+### step: add-no-spec
+$ way add
+exit: 1
+### stdout
+
+### stderr
+Error: add: expected <path>:<line>[:<endLine>] argument
+
+### step: add-no-colon
+$ way add nocolon
+exit: 1
+### stdout
+
+### stderr
+Error: add: malformed spec "nocolon" (expected <path>:<line>)
+
+### step: add-line-zero
+$ way add src/server.ts:0
+exit: 1
+### stdout
+
+### stderr
+Error: add: invalid line number "0"
+
+### step: add-line-not-a-number
+$ way add src/server.ts:abc
+exit: 1
+### stdout
+
+### stderr
+Error: add: invalid line number "abc"
+
+### step: add-range-backwards
+$ way add src/server.ts:5:2
+exit: 1
+### stdout
+
+### stderr
+Error: add: invalid end line "2" (must be ≥ start line 5)
+
+### step: add-line-past-end
+$ way add src/server.ts:999
+exit: 1
+### stdout
+
+### stderr
+Error: add: line 999 out of range (file has 13 lines)
+
+### step: add-range-past-end
+$ way add src/server.ts:5:999
+exit: 1
+### stdout
+
+### stderr
+Error: add: end line 999 out of range (file has 13 lines)
+
+### step: add-missing-file
+$ way add missing.ts:1
+exit: 1
+### stdout
+
+### stderr
+Error: No such file or directory (os error 2): readfile '/golden/work/demo/missing.ts'
+
+### step: add-first
+$ way add src/server.ts:5
+exit: 0
+### stdout
+Saved match 00000000000000000000000000000001 → flow 00000000-0000-4000-8000-000000000001 (step 00000000-0000-4000-8000-000000000002)
+
+### stderr
+
+### step: add-top-of-file
+$ way add src/server.ts:1 --flow $FLOW1
+exit: 0
+### stdout
+Saved match 00000000000000000000000000000002 → flow 00000000-0000-4000-8000-000000000001 (step 00000000-0000-4000-8000-000000000003)
+
+### stderr
+
+### step: add-end-of-file-with-note
+$ way add src/server.ts:12 --flow $FLOW1 --title Last line --desc why: the server only starts listening once every handler above is in place, so this is last
+exit: 0
+### stdout
+Saved match 00000000000000000000000000000003 → flow 00000000-0000-4000-8000-000000000001 (step 00000000-0000-4000-8000-000000000004) title="Last line" desc="why: the server only starts listening once every handler abo…"
+
+### stderr
+
+### step: add-range
+$ way add lib/tool.py:2:4 --flow $FLOW1 --title A range
+exit: 0
+### stdout
+Saved match 00000000000000000000000000000004 → flow 00000000-0000-4000-8000-000000000001 (step 00000000-0000-4000-8000-000000000005) title="A range"
+
+### stderr
+
+### step: add-same-line-again
+$ way add src/server.ts:5 --flow $FLOW1
+exit: 0
+### stdout
+Saved match 00000000000000000000000000000001 → flow 00000000-0000-4000-8000-000000000001 (step 00000000-0000-4000-8000-000000000006)
+
+### stderr
+
+### step: add-local-only
+$ way add notes/crlf.txt:2 --local-only
+exit: 0
+### stdout
+Saved match 00000000000000000000000000000005 → flow 00000000-0000-4000-8000-000000000007 (step 00000000-0000-4000-8000-000000000008)
+
+### stderr
+
+### step: add-outside-any-repo
+$ way add $ROOT/work/loose/outside.rb:1 --title It's quoted? --desc has 'quotes' and a ? mark
+exit: 0
+### stdout
+Saved match 00000000000000000000000000000006 → flow 00000000-0000-4000-8000-000000000009 (step 00000000-0000-4000-8000-000000000010) title="It's quoted?" desc="has 'quotes' and a ? mark"
+
+### stderr
+
+### step: add-desc-only
+$ way add src/server.ts:8 --flow $FLOW3 --desc A short note.
+exit: 0
+### stdout
+Saved match 00000000000000000000000000000007 → flow 00000000-0000-4000-8000-000000000009 (step 00000000-0000-4000-8000-000000000011) desc="A short note."
+
+### stderr
+
+### step: add-to-unknown-flow
+$ way add src/server.ts:9 --flow not-a-flow
+exit: 0
+### stdout
+Saved match 00000000000000000000000000000008 → flow not-a-flow (step 00000000-0000-4000-8000-000000000012)
+
+### stderr
+
+### step: rename
+$ way rename $FLOW1 server-start-up
+exit: 0
+### stdout
+Renamed flow 00000000-0000-4000-8000-000000000001 → "server-start-up"
+
+### stderr
+
+### step: rename-several-words
+$ way rename $FLOW2 line endings on windows
+exit: 0
+### stdout
+Renamed flow 00000000-0000-4000-8000-000000000007 → "line endings on windows"
+
+### stderr
+
+### step: rename-by-name
+$ way rename server-start-up x
+exit: 1
+### stdout
+
+### stderr
+Error: Flow not found: server-start-up
+
+### step: rename-unknown-id
+$ way rename nope x
+exit: 1
+### stdout
+
+### stderr
+Error: Flow not found: nope
+
+### step: rename-no-id
+$ way rename
+exit: 1
+### stdout
+
+### stderr
+Error: rename: missing <flowId> argument
+
+### step: rename-no-name
+$ way rename $FLOW1
+exit: 1
+### stdout
+
+### stderr
+Error: rename: missing <newTitle> argument
+
+### step: list-after
+$ way list
+exit: 0
+### stdout
+
+---------------------------------------------------------------------------------------
+00000000-0000-4000-8000-000000000001  server-start-up                    5      <iso>
+00000000-0000-4000-8000-000000000007  line endings on windows            1      <iso>
+00000000-0000-4000-8000-000000000009  New Flow <iso>  2      <iso>
+ID                                    NAME                               STEPS  UPDATED
+### stderr
+
+### step: list-after-plain
+$ way list --plain
+exit: 0
+### stdout
+
+00000000-0000-4000-8000-000000000001	server-start-up	5	<iso>
+00000000-0000-4000-8000-000000000007	line endings on windows	1	<iso>
+00000000-0000-4000-8000-000000000009	New Flow <iso>	2	<iso>
+### stderr
+
+### step: list-after-json
+$ way list --json
+exit: 0
+### stdout
+
+    "archived": 0,
+    "archived": 0,
+    "archived": 0,
+    "created_at": "<iso>",
+    "created_at": "<iso>",
+    "created_at": "<iso>",
+    "description": "Auto-created flow for match",
+    "description": "Auto-created flow for match",
+    "description": "Auto-created flow for match",
+    "git_branch": "main",
+    "git_branch": "main",
+    "git_branch": "unknown",
+    "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+    "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+    "git_commit_sha": "unknown",
+    "git_repo_root": "acme/demo",
+    "git_repo_root": "acme/demo",
+    "git_repo_root": null,
+    "id": "00000000-0000-4000-8000-000000000001",
+    "id": "00000000-0000-4000-8000-000000000007",
+    "id": "00000000-0000-4000-8000-000000000009",
+    "local_only": 0,
+    "local_only": 0,
+    "local_only": 1,
+    "matchCount": 1
+    "matchCount": 2
+    "matchCount": 5
+    "name": "New Flow <iso>",
+    "name": "line endings on windows",
+    "name": "server-start-up",
+    "parent_flow_id": null,
+    "parent_flow_id": null,
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "parent_flow_match_id": null,
+    "parent_flow_match_id": null,
+    "synced_at": null,
+    "synced_at": null,
+    "synced_at": null,
+    "updated_at": "<iso>",
+    "updated_at": "<iso>",
+    "updated_at": "<iso>",
+  {
+  {
+  {
+  }
+  },
+  },
+[
+]
+### stderr
+
+### step: show-after-json
+$ way show $FLOW1 --json
+exit: 0
+### stdout
+{
+  "flow": {
+    "name": "server-start-up",
+    "id": "00000000-0000-4000-8000-000000000001",
+    "description": "Auto-created flow for match",
+    "git_repo_root": "acme/demo",
+    "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+    "git_branch": "main",
+    "parent_flow_id": null,
+    "parent_flow_match_id": null,
+    "created_at": "<time>",
+    "updated_at": "<time>",
+    "archived": 0,
+    "local_only": 0,
+    "synced_at": null
+  },
+  "matches": [
+    {
+      "flow_match_id": "00000000-0000-4000-8000-000000000002",
+      "flows_id": "00000000-0000-4000-8000-000000000001",
+      "matches_id": "00000000000000000000000000000001",
+      "order_index": 0,
+      "content_kind": "match",
+      "content_id": "00000000000000000000000000000001",
+      "updated_at": "<time>",
+      "match": {
+        "id": "00000000000000000000000000000001",
+        "line": "export function handle(req: Request): Response {",
+        "file_path": "/golden/work/demo/src/server.ts",
+        "repo_relative_file_path": "src/server.ts",
+        "file_name": "server.ts",
+        "line_no": 5,
+        "grep_meta": "{\"context_lines\":[\"\",\"const PORT = 8080;\",\"\",\"export function handle(req: Request): Response {\",\"  const url = new URL(req.url);\",\"  const isHealth = url.pathname === '/health' ? true : false;\",\"  if (isHealth) return new Response(\\\"it's alive\\\");\"],\"context_start_line\":2,\"matched_index_in_context\":3,\"language\":\"typescript\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+        "git_branch": "main"
+      }
+    },
+    {
+      "flow_match_id": "00000000-0000-4000-8000-000000000003",
+      "flows_id": "00000000-0000-4000-8000-000000000001",
+      "matches_id": "00000000000000000000000000000002",
+      "order_index": 1,
+      "content_kind": "match",
+      "content_id": "00000000000000000000000000000002",
+      "updated_at": "<time>",
+      "match": {
+        "id": "00000000000000000000000000000002",
+        "line": "import { createServer } from 'node:http';",
+        "file_path": "/golden/work/demo/src/server.ts",
+        "repo_relative_file_path": "src/server.ts",
+        "file_name": "server.ts",
+        "line_no": 1,
+        "grep_meta": "{\"context_lines\":[\"import { createServer } from 'node:http';\",\"\",\"const PORT = 8080;\",\"\"],\"context_start_line\":1,\"matched_index_in_context\":0,\"language\":\"typescript\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+        "git_branch": "main"
+      }
+    },
+    {
+      "flow_match_id": "00000000-0000-4000-8000-000000000004",
+      "flows_id": "00000000-0000-4000-8000-000000000001",
+      "matches_id": "00000000000000000000000000000003",
+      "order_index": 2,
+      "content_kind": "note",
+      "content_id": "00000000-0000-4000-8000-000000000013",
+      "updated_at": "<time>",
+      "match": {
+        "id": "00000000000000000000000000000003",
+        "line": "createServer(handle).listen(PORT);",
+        "file_path": "/golden/work/demo/src/server.ts",
+        "repo_relative_file_path": "src/server.ts",
+        "file_name": "server.ts",
+        "line_no": 12,
+        "grep_meta": "{\"context_lines\":[\"  return new Response('not found', { status: 404 });\",\"}\",\"\",\"createServer(handle).listen(PORT);\",\"\"],\"context_start_line\":9,\"matched_index_in_context\":3,\"language\":\"typescript\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+        "git_branch": "main"
+      },
+      "step_content": {
+        "id": "00000000-0000-4000-8000-000000000013",
+        "title": "Last line",
+        "body": "why: the server only starts listening once every handler above is in place, so this is last",
+        "file_path": null
+      }
+    },
+    {
+      "flow_match_id": "00000000-0000-4000-8000-000000000005",
+      "flows_id": "00000000-0000-4000-8000-000000000001",
+      "matches_id": "00000000000000000000000000000004",
+      "order_index": 3,
+      "content_kind": "note",
+      "content_id": "00000000-0000-4000-8000-000000000014",
+      "updated_at": "<time>",
+      "match": {
+        "id": "00000000000000000000000000000004",
+        "line": "def greet(name):\n    \"\"\"Say héllo — with an em dash.\"\"\"\n    return f\"héllo, {name}\"",
+        "file_path": "/golden/work/demo/lib/tool.py",
+        "repo_relative_file_path": "lib/tool.py",
+        "file_name": "tool.py",
+        "line_no": 2,
+        "grep_meta": "{\"context_lines\":[\"def greet(name):\",\"    \\\"\\\"\\\"Say héllo — with an em dash.\\\"\\\"\\\"\",\"    return f\\\"héllo, {name}\\\"\"],\"context_start_line\":2,\"matched_index_in_context\":0,\"language\":\"python\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+        "git_branch": "main"
+      },
+      "step_content": {
+        "id": "00000000-0000-4000-8000-000000000014",
+        "title": "A range",
+        "body": null,
+        "file_path": null
+      }
+    },
+    {
+      "flow_match_id": "00000000-0000-4000-8000-000000000006",
+      "flows_id": "00000000-0000-4000-8000-000000000001",
+      "matches_id": "00000000000000000000000000000001",
+      "order_index": 4,
+      "content_kind": "match",
+      "content_id": "00000000000000000000000000000001",
+      "updated_at": "<time>",
+      "match": {
+        "id": "00000000000000000000000000000001",
+        "line": "export function handle(req: Request): Response {",
+        "file_path": "/golden/work/demo/src/server.ts",
+        "repo_relative_file_path": "src/server.ts",
+        "file_name": "server.ts",
+        "line_no": 5,
+        "grep_meta": "{\"context_lines\":[\"\",\"const PORT = 8080;\",\"\",\"export function handle(req: Request): Response {\",\"  const url = new URL(req.url);\",\"  const isHealth = url.pathname === '/health' ? true : false;\",\"  if (isHealth) return new Response(\\\"it's alive\\\");\"],\"context_start_line\":2,\"matched_index_in_context\":3,\"language\":\"typescript\"}",
+        "git_repo_root": "acme/demo",
+        "git_commit_sha": "c0ffee0000000000000000000000000000000000",
+        "git_branch": "main"
+      }
+    }
+  ]
+}
+
+### stderr
+
+### step: show-after-raw
+$ way show $FLOW3 --raw
+exit: 0
+### stdout
+# New Flow <iso>
+  id: 00000000-0000-4000-8000-000000000009
+  description: Auto-created flow for match
+  updated_at: <time>
+
+Steps (2):
+  1. [note] It's quoted?
+  2. [note] (untitled)
+
+### stderr
+

@@ -13,8 +13,9 @@
 # The flow arrives ready to render, from `way export <flowId> --json`
 # (see _flow.coffee). Nothing here reshapes data: this file is the template.
 #
-# A port of ../html.ts. tests/render_coffee.test.ts checks that both produce
-# the same bytes, so a change to one needs the same change in the other.
+# Ported from the TypeScript renderer this replaced. What that one printed is
+# kept in tests/golden/render/, and tests/render.test.coffee holds this file
+# to it byte for byte.
 #
 # References:
 #   • <details>/<summary>:   https://developer.mozilla.org/en-US/docs/Web/HTML/Element/details
@@ -165,7 +166,7 @@ spansToHtml = (spans) ->
       when 'code' then "<code>#{v}</code>"
       when 'strong' then "<strong>#{v}</strong>"
       when 'em' then "<em>#{v}</em>"
-      # `href` was scheme-checked when the view was built (src/flows/view.ts); escaping covers the rest.
+      # `href` was scheme-checked when the view was built (`isSafeHref` in src/big.coffee); escaping covers the rest.
       when 'link' then """<a href="#{escapeHtml s.href}">#{v}</a>"""
       else v
   parts.join ''
