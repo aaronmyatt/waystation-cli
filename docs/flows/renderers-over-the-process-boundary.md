@@ -2,13 +2,13 @@
 
 > Auto-created flow for match
 
-## [The story points away](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L732)
+## [The story points away](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L732)
 
 The renderers are separate programs. They never load the big file or open the database.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L732)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L732)
 ```text
    732: # Feature: Render a flow to other formats
    733: #
@@ -20,13 +20,13 @@ The renderers are separate programs. They never load the big file or open the da
 ```
 
 
-## [Ask way, never the database](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/render/coffee/_flow.coffee#L93)
+## [Ask way, never the database](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/render/coffee/_flow.coffee#L93)
 
 One fetch, shared by every script. `-` reads the same JSON from stdin, so a script also sits at the end of a pipe.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/render/coffee/_flow.coffee#L93)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/render/coffee/_flow.coffee#L93)
 ```text
    93: loadFlow = (flowId, opts = {}) ->
    94:   if flowId is '-'
@@ -53,13 +53,13 @@ One fetch, shared by every script. `-` reads the same JSON from stdin, so a scri
 ```
 
 
-## [One command line for all](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/render/coffee/_flow.coffee#L66)
+## [One command line for all](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/render/coffee/_flow.coffee#L66)
 
 A flow, `-o`, `--db`, and whatever a script adds of its own.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/render/coffee/_flow.coffee#L66)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/render/coffee/_flow.coffee#L66)
 ```text
    66: readArgs = (usage, extra = {}) ->
    67:   try
@@ -77,13 +77,13 @@ A flow, `-o`, `--db`, and whatever a script adds of its own.
 ```
 
 
-## [HTML: one page, nothing fetched](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/render/coffee/html.coffee#L382)
+## [HTML: one page, nothing fetched](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/render/coffee/html.coffee#L382)
 
 Styles and script are inside the page, so it needs nothing else and opens straight from a file.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/render/coffee/html.coffee#L382)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/render/coffee/html.coffee#L382)
 ```text
    382: renderHtml = (flow, opts = {}) ->
    383:   highlight = opts.highlight ? true
@@ -126,13 +126,13 @@ Styles and script are inside the page, so it needs nothing else and opens straig
 ```
 
 
-## [Marp: a slide per step](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/render/coffee/marp.coffee#L392)
+## [Marp: a slide per step](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/render/coffee/marp.coffee#L392)
 
 Title, a route slide that links to every step, then the steps.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/render/coffee/marp.coffee#L392)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/render/coffee/marp.coffee#L392)
 ```text
    392: renderMarp = (flow, opts = {}) ->
    393:   max = opts.maxLines ? 14
@@ -167,13 +167,13 @@ Title, a route slide that links to every step, then the steps.
 ```
 
 
-## [Trim around the focal line](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/render/coffee/marp.coffee#L250)
+## [Trim around the focal line](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/render/coffee/marp.coffee#L250)
 
 A slide has a fixed height. A long listing is cut to a window around the line that matters.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/render/coffee/marp.coffee#L250)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/render/coffee/marp.coffee#L250)
 ```text
    250: windowLines = (step, max) ->
    251:   return { lines: step.lines, cut: false, start: 0 } if step.lines.length <= max
@@ -183,13 +183,13 @@ A slide has a fixed height. A long listing is cut to a window around the line th
 ```
 
 
-## [Typst: hand over data](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/render/coffee/typst.coffee#L53)
+## [Typst: hand over data](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/render/coffee/typst.coffee#L53)
 
 The layout lives in the templates. The script only passes the view across and runs `typst`.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/render/coffee/typst.coffee#L53)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/render/coffee/typst.coffee#L53)
 ```text
    53: compilePdf = (data, out, opts = {}) ->
    54:   # Typst only reads files under its project root, so the data and the
@@ -216,13 +216,13 @@ The layout lives in the templates. The script only passes the view across and ru
 ```
 
 
-## [Mermaid: boxes by file](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/render/coffee/mermaid.coffee#L72)
+## [Mermaid: boxes by file](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/render/coffee/mermaid.coffee#L72)
 
 A node per step, boxed by file, so a file the route returns to shows both stops.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/render/coffee/mermaid.coffee#L72)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/render/coffee/mermaid.coffee#L72)
 ```text
    72: renderMermaid = (flow, opts = {}) ->
    73:   out = [
@@ -251,13 +251,13 @@ A node per step, boxed by file, so a file the route returns to shows both stops.
 ```
 
 
-## [CodeTour: a step per waypoint](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/render/coffee/codetour.coffee#L74)
+## [CodeTour: a step per waypoint](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/render/coffee/codetour.coffee#L74)
 
 The same route, replayable inside VS Code.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/render/coffee/codetour.coffee#L74)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/render/coffee/codetour.coffee#L74)
 ```text
    74: buildCodeTour = (flow, opts = {}) ->
    75:   # A key is only set when it has a value, so the ones with none are left
@@ -270,13 +270,13 @@ The same route, replayable inside VS Code.
 ```
 
 
-## [Every format at once](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/render/coffee/render.coffee#L196)
+## [Every format at once](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/render/coffee/render.coffee#L196)
 
 `render.coffee all` writes each format, and skips the ones whose tool is not installed.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/render/coffee/render.coffee#L196)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/render/coffee/render.coffee#L196)
 ```text
    196: renderAll = (flow, outDir) ->
    197:   slug = slugify flow.name
@@ -308,13 +308,13 @@ The same route, replayable inside VS Code.
 ```
 
 
-## [Held to the old output](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/render.test.coffee#L1068)
+## [Held to the old output](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/render.test.coffee#L1068)
 
 What the TypeScript renderers printed is kept in `tests/golden/render/`. Each script must still print it, byte for byte.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/render.test.coffee#L1068)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/render.test.coffee#L1068)
 ```text
    1068: describe 'The recorded TypeScript output', ->
    1069:   for input in INPUTS

@@ -2,13 +2,13 @@
 
 > Auto-created flow for match
 
-## [Markdown, no heading links](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L901)
+## [Markdown, no heading links](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L901)
 
 In a terminal a long URL in a heading breaks across lines. The file and line are printed plainly under the heading instead.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L901)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L901)
 ```text
    901: showFlow = (input, deps) ->
    902:   throw new Error 'show: missing <flowId> argument' unless input.flow
@@ -20,13 +20,13 @@ In a terminal a long URL in a heading breaks across lines. The file and line are
 ```
 
 
-## [The flow as Markdown](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L297)
+## [The flow as Markdown](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L297)
 
 Name, description, then each step: heading, note, code. Shared with `way export`.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L297)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L297)
 ```text
    297: generateFlowMarkdown = (aggregate, options = {}) ->
    298:   markdown = "# #{jpGet(aggregate, P.flowName) ? 'Untitled flow'}\n"
@@ -46,13 +46,13 @@ Name, description, then each step: heading, note, code. Shared with `way export`
 ```
 
 
-## [Three link styles](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L253)
+## [Three link styles](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L253)
 
 No link for the terminal, a GitHub link for export, or a link to the file itself.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L253)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L253)
 ```text
    253: stepHeading = (step, number, options) ->
    254:   heading = if step.step_content?.title then String step.step_content.title else "Step #{number}"
@@ -68,13 +68,13 @@ No link for the terminal, a GitHub link for export, or a link to the file itself
 ```
 
 
-## [Numbered code lines](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L267)
+## [Numbered code lines](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L267)
 
 Each stored line with its number. Above it, the file and line for the terminal, or a GitHub link for export.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L267)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L267)
 ```text
    267: contextBlock = (step, meta, options) ->
    268:   line = step.match?.line_no
@@ -94,13 +94,13 @@ Each stored line with its number. Above it, the file and line for the terminal, 
 ```
 
 
-## [glow, then bat](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L320)
+## [glow, then bat](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L320)
 
 glow is given no width: its `-w` is the width to draw at, and a large value pads every line with spaces.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L320)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L320)
 ```text
    320: EXTERNAL_RENDERERS =
    321:   glow: ['-']
@@ -108,13 +108,13 @@ glow is given no width: its `-w` is the width to draw at, and a large value pads
 ```
 
 
-## [The fallback chain](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L340)
+## [The fallback chain](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L340)
 
 glow, bat, built in, then the Markdown as it stands. The worst case is what `console.log` would have done anyway.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L340)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L340)
 ```text
    340: showInTerminal = (markdown, deps) ->
    341:   for name, args of EXTERNAL_RENDERERS
@@ -128,13 +128,13 @@ glow, bat, built in, then the Markdown as it stands. The worst case is what `con
 ```
 
 
-## [Loaded only when needed](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L328)
+## [Loaded only when needed](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L328)
 
 `marked-terminal` brings highlight.js with it. Requiring it here keeps `way add` and `way list` quick.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L328)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L328)
 ```text
    328: renderInProcess = (markdown, width) ->
    329:   { Marked } = require 'marked'
@@ -143,13 +143,13 @@ glow, bat, built in, then the Markdown as it stands. The worst case is what `con
 ```
 
 
-## [Each fallback, on record](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/golden/steps.coffee#L72)
+## [Each fallback, on record](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/golden/steps.coffee#L72)
 
 Stand-ins for glow and bat can be made to fail, so the recorded session reaches every rung of the chain.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/golden/steps.coffee#L72)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/golden/steps.coffee#L72)
 ```text
    72: GLOW_FAILS = { GOLDEN_GLOW: 'fail' }
    73: BOTH_FAIL = { GOLDEN_GLOW: 'fail', GOLDEN_BAT: 'fail' }

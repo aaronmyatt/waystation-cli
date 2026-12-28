@@ -2,13 +2,13 @@
 
 > Auto-created flow for match
 
-## [Start: a scenario](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/capabilities/add-a-waypoint/add-a-waypoint.feature#L34)
+## [Start: a scenario](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/capabilities/add-a-waypoint/add-a-waypoint.feature#L34)
 
 The spec holds names and nothing else: no file, no line, no tag that points at code. Everything below starts from this name.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/capabilities/add-a-waypoint/add-a-waypoint.feature#L34)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/capabilities/add-a-waypoint/add-a-waypoint.feature#L34)
 ```text
    34:     Scenario: Capture a range
    35:       Given a file "src/server.ts" of 10 lines
@@ -20,13 +20,13 @@ The spec holds names and nothing else: no file, no line, no tag that points at c
 ```
 
 
-## [Its name in the code](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L115)
+## [Its name in the code](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L115)
 
 The comment is the whole link. Search the big file for the name and you land here. Scenario comments may be stacked above one function when they share it.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L115)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L115)
 ```text
    115: # Scenario: Capture a range
    116: # Scenario: A line past the end of the file
@@ -41,13 +41,13 @@ The comment is the whole link. Search the big file for the name and you land her
 ```
 
 
-## [What counts as a heading](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/features.coffee#L82)
+## [What counts as a heading](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/features.coffee#L82)
 
 One pattern for headings and one for functions. The finder and the sync check both read the file through these, so they can never disagree about what a section is.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/features.coffee#L82)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/features.coffee#L82)
 ```text
    82: HEADING = /^\s*#\s*(Feature|Rule|Scenario):\s*(.+?)\s*$/
    83: # A top-level function: `name = (args) ->`, `name = ->`, either arrow.
@@ -56,13 +56,13 @@ One pattern for headings and one for functions. The finder and the sync check bo
 ```
 
 
-## [Headings become sections](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/features.coffee#L129)
+## [Headings become sections](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/features.coffee#L129)
 
 Where a section ends is a rule, not a stored number. A Rule or Feature always closes what is above it; stacked Scenario comments share the code below them.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/features.coffee#L129)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/features.coffee#L129)
 ```text
    129: readSections = (text) ->
    130:   lines = text.split '\n'
@@ -101,13 +101,13 @@ Where a section ends is a rule, not a stored number. A Rule or Feature always cl
 ```
 
 
-## [A scenario with no comment](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/entry.coffee#L62)
+## [A scenario with no comment](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/entry.coffee#L62)
 
 Scenario comments are optional. A scenario that has none still lands somewhere: on its Rule's section, or its Feature's.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/entry.coffee#L62)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/entry.coffee#L62)
 ```text
    62: listCandidates = (sections, stories) ->
    63:   candidates = ({ section..., section } for section in sections)
@@ -130,13 +130,13 @@ Scenario comments are optional. A scenario that has none still lands somewhere: 
 ```
 
 
-## [Exact name, then part](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/entry.coffee#L83)
+## [Exact name, then part](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/entry.coffee#L83)
 
 A name matches word for word first, so a short heading is not drowned by longer ones that contain it. `Feature > Scenario` picks one when two stories share a name.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/entry.coffee#L83)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/entry.coffee#L83)
 ```text
    83: find = (query, candidates) ->
    84:   wanted = normalise query
@@ -149,13 +149,13 @@ A name matches word for word first, so a short heading is not drowned by longer 
 ```
 
 
-## [Source line to JavaScript line](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/entry.coffee#L129)
+## [Source line to JavaScript line](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/entry.coffee#L129)
 
 `coffeescript/register` compiles in memory, so the debugger sees JavaScript line numbers under the `.coffee` name. The source map turns a function's line into the first line inside its body.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/entry.coffee#L129)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/entry.coffee#L129)
 ```text
    129: breakpoints = (bigText, wanted) ->
    130:   mapped = CoffeeScript.compile(bigText, { sourceMap: yes }).sourceMap.lines
@@ -173,13 +173,13 @@ A name matches word for word first, so a short heading is not drowned by longer 
 ```
 
 
-## [A debugger command per scenario](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/entry.coffee#L157)
+## [A debugger command per scenario](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/entry.coffee#L157)
 
 The scenario's name picks the test (`--test-name-pattern`), and its section's functions pick the breakpoints. The test file runs as a plain script so the tests stay in the debugged process.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/entry.coffee#L157)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/entry.coffee#L157)
 ```text
    157: debugPlan = (candidate, bigText, bigName) ->
    158:   stops = breakpoints(bigText, candidate.section.functions).filter (stop) -> stop.jsLine
@@ -193,13 +193,13 @@ The scenario's name picks the test (`--test-name-pattern`), and its section's fu
 ```
 
 
-## [The sync check](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/features.coffee#L175)
+## [The sync check](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/features.coffee#L175)
 
 A plain test. It fails when a heading names nothing real, when a story has no section, or when sections leave folder order. It runs on every save with `npm run check:watch`.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/features.coffee#L175)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/features.coffee#L175)
 ```text
    175: checkSync = ({ features, bigText, adjacent = [], movingIn = no, bigName = 'src/big.coffee' }) ->
    176:   errors = []
@@ -234,13 +234,13 @@ A plain test. It fails when a heading names nothing real, when a story has no se
 ```
 
 
-## [Tests named after scenarios](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/features.coffee#L259)
+## [Tests named after scenarios](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/features.coffee#L259)
 
 Each scenario runs as a test of the same name, so the name finds the test too. A key that names no scenario fails, which stops a test drifting from the spec.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/features.coffee#L259)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/features.coffee#L259)
 ```text
    259: scenarios = (featureName, tests, options = {}) ->
    260:   movingIn = options.movingIn ? STORIES_STILL_MOVING_IN
@@ -265,13 +265,13 @@ Each scenario runs as a test of the same name, so the name finds the test too. A
 ```
 
 
-## [The scenario's test](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/big.test.coffee#L181)
+## [The scenario's test](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/big.test.coffee#L181)
 
 Given, When, Then in a few lines: a ten-line file, one `add`, then what was stored. It reaches the big file only through its one export.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/big.test.coffee#L181)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/big.test.coffee#L181)
 ```text
    181:   'Capture a range': ->
    182:     withServerFile ({ db, add }) ->
@@ -284,13 +284,13 @@ Given, When, Then in a few lines: a ten-line file, one `add`, then what was stor
 ```
 
 
-## [A guard for one big scope](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/big_shape.test.coffee#L65)
+## [A guard for one big scope](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/big_shape.test.coffee#L65)
 
 CoffeeScript has no `var`. A local named like a top-level function overwrites it, silently. This check caught exactly that during the port (`probe`).
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/big_shape.test.coffee#L65)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/big_shape.test.coffee#L65)
 ```text
    65: inspect = (text) ->
    66:   program = CoffeeScript.compile(text, { ast: yes }).program

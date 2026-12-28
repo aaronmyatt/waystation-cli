@@ -2,26 +2,26 @@
 
 > Auto-created flow for match
 
-## [The launcher](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/bin/way#L5)
+## [The launcher](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/bin/way#L5)
 
 Two lines. The compiler's require hook lets the `.coffee` files run as they are, so there is no build step and nothing to go stale.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/bin/way#L5)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/bin/way#L5)
 ```text
    5: require('coffeescript/register');
    6: require('../src/cli.coffee').main();
 ```
 
 
-## [One option table](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/cli.coffee#L65)
+## [One option table](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/cli.coffee#L65)
 
 Every option for every command, read once wherever it stands on the line. Parsing is strict: an option that is not here is an error, not something quietly dropped.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/cli.coffee#L65)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/cli.coffee#L65)
 ```text
    65: OPTIONS =
    66:   help: { type: 'boolean', short: 'h' }
@@ -43,13 +43,13 @@ Every option for every command, read once wherever it stands on the line. Parsin
 ```
 
 
-## [main: parse, then decide](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/cli.coffee#L165)
+## [main: parse, then decide](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/cli.coffee#L165)
 
 The order is the behaviour: a bad option fails first, then `--version`, then help or no command, and only then a story runs.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/cli.coffee#L165)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/cli.coffee#L165)
 ```text
    165: main = (argv = process.argv[2..]) ->
    166:   try
@@ -69,13 +69,13 @@ The order is the behaviour: a bad option fails first, then `--version`, then hel
 ```
 
 
-## [The outside world, gathered](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/cli.coffee#L109)
+## [The outside world, gathered](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/cli.coffee#L109)
 
 Everything a story needs from outside itself, as plain values. Stories never read `process.*`; a test passes its own values in place of any of these.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/cli.coffee#L109)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/cli.coffee#L109)
 ```text
    109: liveDeps = (values) ->
    110:   env: process.env
@@ -90,13 +90,13 @@ Everything a story needs from outside itself, as plain values. Stories never rea
 ```
 
 
-## [One switch, one story](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/cli.coffee#L124)
+## [One switch, one story](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/cli.coffee#L124)
 
 The only place a command word becomes a call into the big file. It maps options to a story's input and holds no rules about flows.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/cli.coffee#L124)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/cli.coffee#L124)
 ```text
    124: dispatch = (command, rest, values, deps) ->
    125:   switch command
@@ -126,13 +126,13 @@ The only place a command word becomes a call into the big file. It maps options 
 ```
 
 
-## [A program that never throws](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/cli.coffee#L95)
+## [A program that never throws](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/cli.coffee#L95)
 
 git, gh, glow and bat all go through here. A program that is missing, fails, or runs too long gives `{ ok: no }`, because for these a failure is an ordinary answer.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/cli.coffee#L95)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/cli.coffee#L95)
 ```text
    95: runCommand = (command, args, options = {}) ->
    96:   result = spawnSync command, args,
@@ -148,13 +148,13 @@ git, gh, glow and bat all go through here. A program that is missing, fails, or 
 ```
 
 
-## [Print, then set the status](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/cli.coffee#L153)
+## [Print, then set the status](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/cli.coffee#L153)
 
 The exit status is set, never forced. `process.exit` right after a write cuts piped output short at 64 KB on macOS, which would break `way export --json | …`.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/cli.coffee#L153)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/cli.coffee#L153)
 ```text
    153: emit = (result = {}) ->
    154:   process.stderr.write result.stderr if result.stderr
@@ -164,13 +164,13 @@ The exit status is set, never forced. `process.exit` right after a write cuts pi
 ```
 
 
-## [One Error line](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/cli.coffee#L159)
+## [One Error line](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/cli.coffee#L159)
 
 Every story fails by throwing. Here that becomes one line, `Error: <message>`, and status 1. `-v` adds the stack.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/cli.coffee#L159)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/cli.coffee#L159)
 ```text
    159: fail = (err, verbose) ->
    160:   console.error "Error: #{err?.message ? err}"
@@ -180,13 +180,13 @@ Every story fails by throwing. Here that becomes one line, `Error: <message>`, a
 ```
 
 
-## [A story sets its own status](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L937)
+## [A story sets its own status](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L937)
 
 A story returns `{ stdout, stderr, code }`. Sync is not built, and says so with status 2 so a script can tell that from a real failure.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L937)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L937)
 ```text
    937: # Feature: Sync flows
    938: #
@@ -201,13 +201,13 @@ A story returns `{ stdout, stderr, code }`. Sync is not built, and says so with 
 ```
 
 
-## [The story that lives at the edge](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L948)
+## [The story that lives at the edge](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L948)
 
 This story has no code in the big file. Its section is a pointer, so a search for the story's name still lands somewhere useful.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L948)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L948)
 ```text
    948: # Feature: Use way from the terminal
    949: #

@@ -2,13 +2,13 @@
 
 > Auto-created flow for match
 
-## [A scripted session](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/golden/steps.coffee#L20)
+## [A scripted session](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/golden/steps.coffee#L20)
 
 Every command `way` has, as data. It was first run against the Deno build, and what that printed was kept.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/golden/steps.coffee#L20)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/golden/steps.coffee#L20)
 ```text
    20: WRITE = [
    21:   { name: 'version', args: ['--version'] }
@@ -22,13 +22,13 @@ Every command `way` has, as data. It was first run against the Deno build, and w
 ```
 
 
-## [A sealed sandbox](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/golden.coffee#L100)
+## [A sealed sandbox](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/golden.coffee#L100)
 
 Its own HOME, a fixed time zone, a made-up git repository with fixed dates, and stand-ins for gh, glow and bat. No step touches the network or the real database.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/golden.coffee#L100)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/golden.coffee#L100)
 ```text
    100: makeSandbox = ->
    101:   # realpath: on macOS the temp folder is reached through a symlink, and git
@@ -68,13 +68,13 @@ Its own HOME, a fixed time zone, a made-up git repository with fixed dates, and 
 ```
 
 
-## [Ids and times are swapped out](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/golden.coffee#L147)
+## [Ids and times are swapped out](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/golden.coffee#L147)
 
 They differ on every run. Ids are numbered in the order they first appear and keep their shape, so output that is cut by shape still fits.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/golden.coffee#L147)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/golden.coffee#L147)
 ```text
    147: makeNormaliser = (sandbox) ->
    148:   uuids = new Map
@@ -101,13 +101,13 @@ They differ on every run. Ids are numbered in the order they first appear and ke
 ```
 
 
-## [The write half](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/golden.coffee#L246)
+## [The write half](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/golden.coffee#L246)
 
 After the session, the whole database is saved as `session.json`. The rows are compared too: they hold what the transcripts never print.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/golden.coffee#L246)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/golden.coffee#L246)
 ```text
    246: runWrite = (sandbox, steps) ->
    247:   results = runSteps sandbox, steps
@@ -120,13 +120,13 @@ After the session, the whole database is saved as `session.json`. The rows are c
 ```
 
 
-## [Rows `way` cannot make](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/golden/extra.sql#L89)
+## [Rows `way` cannot make](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/golden/extra.sql#L89)
 
 Older stored shapes, an archived flow, odd timestamps. And every time set from a row's place, so recording twice gives the same file.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/golden/extra.sql#L89)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/golden/extra.sql#L89)
 ```sql
    86:   ('flow-no-time', 'no timestamp', NULL, 0, 0),
    87:   ('flow-odd-time', 'odd timestamp', NULL, 0, 0);
@@ -138,13 +138,13 @@ Older stored shapes, an archived flow, odd timestamps. And every time set from a
 ```
 
 
-## [Rebuilt from plain INSERTs](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/golden.coffee#L217)
+## [Rebuilt from plain INSERTs](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/golden.coffee#L217)
 
 Not from `.dump` output, which changes between sqlite3 versions.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/golden.coffee#L217)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/golden.coffee#L217)
 ```text
    217: restoreRows = (db, rows) ->
    218:   sqlite db, fs.readFileSync path.join(REPO, 'schema.sql'), 'utf8'
@@ -159,13 +159,13 @@ Not from `.dump` output, which changes between sqlite3 versions.
 ```
 
 
-## [The read half](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/golden.coffee#L256)
+## [The read half](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/golden.coffee#L256)
 
 Against the rebuilt database nothing varies, so list, show and export are compared byte for byte.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/golden.coffee#L256)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/golden.coffee#L256)
 ```text
    256: runRead = (sandbox, steps, rows) ->
    257:   db = path.join sandbox.dirs.read, 'way.db'
@@ -179,13 +179,13 @@ Against the rebuilt database nothing varies, so list, show and export are compar
 ```
 
 
-## [One step, compared](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/golden.test.coffee#L30)
+## [One step, compared](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/golden.test.coffee#L30)
 
 Exit status, stdout, stderr. Where the words come from the runtime or sqlite3, only a pattern is held.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/golden.test.coffee#L30)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/golden.test.coffee#L30)
 ```text
    30: compareStep = (step, actual, recorded) ->
    31:   assert.ok recorded, "no recording for step \"#{step.name}\"; record it with GOLDEN_RECORD=1"
@@ -200,13 +200,13 @@ Exit status, stdout, stderr. Where the words come from the runtime or sqlite3, o
 ```
 
 
-## [The contract, un-normalised](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/golden.test.coffee#L83)
+## [The contract, un-normalised](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/golden.test.coffee#L83)
 
 What skills and scripts cut out of the output is checked on the real output.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/golden.test.coffee#L83)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/golden.test.coffee#L83)
 ```text
    83:     describe 'the contract with other programs', ->
    84:       raw = {}

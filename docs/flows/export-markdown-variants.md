@@ -2,13 +2,13 @@
 
 > Auto-created flow for match
 
-## [Flags are checked first](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L384)
+## [Flags are checked first](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L384)
 
 Both refusals come before the database is opened.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L384)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L384)
 ```text
    384: exportFlow = (input, deps) ->
    385:   throw new Error 'export: missing <flowId> argument' unless input.flow
@@ -20,13 +20,13 @@ Both refusals come before the database is opened.
 ```
 
 
-## [--json is a different output](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L436)
+## [--json is a different output](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L436)
 
 Not a variant of the Markdown. Flags that shape Markdown are refused beside it, not silently ignored.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L436)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L436)
 ```text
    436: refuseJsonWithMarkdownFlags = (input) ->
    437:   return unless input.json and (input.pretty or input.frontmatter or input.exportLinks is no)
@@ -35,13 +35,13 @@ Not a variant of the Markdown. Flags that shape Markdown are refused beside it, 
 ```
 
 
-## [No colour codes in files](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L395)
+## [No colour codes in files](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L395)
 
 `--pretty` draws for a terminal. Its output does not belong in a `.md` file.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L395)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L395)
 ```text
    395: refusePrettyWithOut = (input) ->
    396:   return unless input.pretty and input.out
@@ -49,13 +49,13 @@ Not a variant of the Markdown. Flags that shape Markdown are refused beside it, 
 ```
 
 
-## [Links on by default](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L406)
+## [Links on by default](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L406)
 
 GitHub links unless `--no-export-links`. A file written with `--out` gets no final newline; stdout does.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L406)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L406)
 ```text
    406: exportMarkdown = (aggregate, input, deps) ->
    407:   markdown = generateFlowMarkdown aggregate,
@@ -70,13 +70,13 @@ GitHub links unless `--no-export-links`. A file written with `--out` gets no fin
 ```
 
 
-## [The link, by branch](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L233)
+## [The link, by branch](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L233)
 
 This link names the branch, so it follows the branch. The JSON view pins the commit instead.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L233)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L233)
 ```text
    233: githubLink = (step) ->
    234:   match = step.match
@@ -86,13 +86,13 @@ This link names the branch, so it follows the branch. The JSON view pins the com
 ```
 
 
-## [Steps from older versions](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L285)
+## [Steps from older versions](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L285)
 
 Before `context_lines`, context was stored as before, match and after. Those still draw.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L285)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L285)
 ```text
    285: legacyBlock = (meta) ->
    286:   out = ''
@@ -106,13 +106,13 @@ Before `context_lines`, context was stored as before, match and after. Those sti
 ```
 
 
-## [The whole flow in one line](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L420)
+## [The whole flow in one line](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L420)
 
 A few fields a person can read, then the full aggregate as JSON: the same data `way show --json` prints.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L420)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L420)
 ```text
    420: addFrontmatter = (aggregate) ->
    421:   flow = aggregate.flow
@@ -129,13 +129,13 @@ A few fields a person can read, then the full aggregate as JSON: the same data `
 ```
 
 
-## [A quirk kept on purpose](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/big.test.coffee#L462)
+## [A quirk kept on purpose](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/big.test.coffee#L462)
 
 With links off, the heading links to `//abs/path`: two slashes. The Deno build did this, and the port keeps what it did.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/big.test.coffee#L462)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/big.test.coffee#L462)
 ```text
    462:   'Leave links out with --no-export-links': ->
    463:     withBootExport { title: 'Boot' }, (world) ->

@@ -2,13 +2,13 @@
 
 > Auto-created flow for match
 
-## [Nine stages](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L775)
+## [Nine stages](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L775)
 
 `way init` is safe to run at any time. The order is why: back up, check sqlite3, and only then open anything.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L775)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L775)
 ```text
    775: setUpDatabase = (input, deps) ->
    776:   ctx = runStages {}, deps, [
@@ -26,13 +26,13 @@
 ```
 
 
-## [Where the database lives](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L794)
+## [Where the database lives](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L794)
 
 Under HOME unless `--db` says otherwise. With neither, there is nowhere to put it, and that is the one error here.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L794)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L794)
 ```text
    794: resolvePaths = (ctx, deps) ->
    795:   home = deps.env.HOME ? deps.env.USERPROFILE
@@ -43,13 +43,13 @@ Under HOME unless `--db` says otherwise. With neither, there is nowhere to put i
 ```
 
 
-## [The folder is always made](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L804)
+## [The folder is always made](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L804)
 
 Even when `--db` points elsewhere. Old backups are looked for in this folder.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L804)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L804)
 ```text
    804: ensureStorageDir = (ctx) ->
    805:   fs.mkdirSync ctx.storageDir, { recursive: yes }
@@ -57,13 +57,13 @@ Even when `--db` points elsewhere. Old backups are looked for in this folder.
 ```
 
 
-## [Copy before touching](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L816)
+## [Copy before touching](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L816)
 
 A database that is already there is copied beside itself first. The number in the name is the time of the copy.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L816)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L816)
 ```text
    816: createTimestampedBackup = (ctx, deps) ->
    817:   return { ctx..., backupPath: null } unless fs.existsSync ctx.dbPath
@@ -74,13 +74,13 @@ A database that is already there is copied beside itself first. The number in th
 ```
 
 
-## [Keep the ten newest](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L826)
+## [Keep the ten newest](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L826)
 
 Ranked by the number in the name. A failure here is logged and never stops the set-up.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L826)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L826)
 ```text
    826: cleanupOldBackups = (ctx, deps) ->
    827:   try
@@ -96,13 +96,13 @@ Ranked by the number in the name. A failure here is logged and never stops the s
 ```
 
 
-## [Fail with a way out](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L875)
+## [Fail with a way out](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L875)
 
 Without the `sqlite3` program nothing below can work. The error says how to install it on each system.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L875)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L875)
 ```text
    875: ensureSqlite3Available = (ctx, deps) ->
    876:   installed = deps.checkSqlite()
@@ -114,13 +114,13 @@ Without the `sqlite3` program nothing below can work. The error says how to inst
 ```
 
 
-## [Open, then the schema](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L886)
+## [Open, then the schema](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L886)
 
 Every statement in `schema.sql` is `IF NOT EXISTS`, so running it again changes nothing.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L886)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L886)
 ```text
    886: openAndApplySchema = (ctx, deps) ->
    887:   db = deps.open ctx.dbPath, deps.log
@@ -129,13 +129,13 @@ Every statement in `schema.sql` is `IF NOT EXISTS`, so running it again changes 
 ```
 
 
-## [Columns added later](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L850)
+## [Columns added later](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L850)
 
 `CREATE TABLE IF NOT EXISTS` leaves an old table alone. A column that joined the schema later is added here, once.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L850)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L850)
 ```text
    850: addFlowsColumnIfMissing = (ctx, deps, column, definition) ->
    851:   rows = ctx.db.query "SELECT COUNT(*) AS count FROM pragma_table_info('flows') WHERE name='#{column}'"
@@ -146,13 +146,13 @@ Every statement in `schema.sql` is `IF NOT EXISTS`, so running it again changes 
 ```
 
 
-## [Steps left pointing at nothing](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L864)
+## [Steps left pointing at nothing](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L864)
 
 Old sync could leave a step whose match was rejected. Those are removed; a note, which has no match, is kept.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L864)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L864)
 ```text
    864: cleanupOrphanedFlowMatches = (ctx) ->
    865:   ctx.db.run """
@@ -164,13 +164,13 @@ Old sync could leave a step whose match was rejected. Those are removed; a note,
 ```
 
 
-## [What -v prints](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/big.test.coffee#L869)
+## [What -v prints](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/big.test.coffee#L869)
 
 The stages and the driver speak through `deps.log`. It is silent unless `-v` was given.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/big.test.coffee#L869)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/big.test.coffee#L869)
 ```text
    869:   'Narrate the steps with -v': ->
    870:     withWorld (world) ->

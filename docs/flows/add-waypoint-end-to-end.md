@@ -2,13 +2,13 @@
 
 > Auto-created flow for match
 
-## [From the command line](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/cli.coffee#L138)
+## [From the command line](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/cli.coffee#L138)
 
 The edge only renames things: options become the story's input.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/cli.coffee#L138)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/cli.coffee#L138)
 ```text
    138:     when 'add'
    139:       way.addWaypoint {
@@ -20,13 +20,13 @@ The edge only renames things: options become the story's input.
 ```
 
 
-## [The whole story](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L68)
+## [The whole story](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L68)
 
 The spec and the file are checked before the database is opened. A mistyped command stores nothing and creates no file.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L68)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L68)
 ```text
    68: addWaypoint = (input, deps) ->
    69:   { filePath, lineNo, endLine } = parseAddSpec input.spec, deps.cwd
@@ -43,13 +43,13 @@ The spec and the file are checked before the database is opened. A mistyped comm
 ```
 
 
-## [Reading path:line](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L91)
+## [Reading path:line](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L91)
 
 The split is on the last one or two colons, so a colon inside the path survives. The line must be a number of 1 or more.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L91)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L91)
 ```text
    91: parseAddSpec = (spec, cwd = process.cwd()) ->
    92:   throw new Error 'add: expected <path>:<line>[:<endLine>] argument' unless spec
@@ -68,13 +68,13 @@ The split is on the last one or two colons, so a colon inside the path survives.
 ```
 
 
-## [Read like a browser](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L110)
+## [Read like a browser](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L110)
 
 `TextDecoder` drops a byte-order mark and never throws on odd bytes. The Deno build read files this way, so match ids stay the same.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L110)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L110)
 ```text
    107: # Read as UTF-8 the way a browser would: a byte-order mark at the start is
    108: # dropped, and bytes that are not UTF-8 become U+FFFD instead of an error.
@@ -86,13 +86,13 @@ The split is on the last one or two colons, so a colon inside the path survives.
 ```
 
 
-## [The capture window](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L124)
+## [The capture window](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L124)
 
 One line keeps three lines either side; a range is kept exactly. A file that ends in a line break has one more, empty, line, and it counts.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L124)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L124)
 ```text
    124: buildMatchFromCapture = (filePath, fileText, lineNo, endLine) ->
    125:   allLines = fileText.split /\r?\n/
@@ -121,13 +121,13 @@ One line keeps three lines either side; a range is kept exactly. A file that end
 ```
 
 
-## [Language by extension](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L150)
+## [Language by extension](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L150)
 
 Only the word after the code fence. An extension that is not listed is `text`.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L150)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L150)
 ```text
    150: LANGUAGES =
    151:   '.ts': 'typescript', '.tsx': 'typescript'
@@ -145,13 +145,13 @@ Only the word after the code fence. An extension that is not listed is `text`.
 ```
 
 
-## [Six stages, in order](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L249)
+## [Six stages, in order](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L249)
 
 The list is built when it is called, so each stage can be defined further down. Read the stage names top to bottom and you have the story.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L249)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L249)
 ```text
    249: saveMatch = (ctx, deps) ->
    250:   runStages ctx, deps, [
@@ -165,13 +165,13 @@ The list is built when it is called, so each stage can be defined further down. 
 ```
 
 
-## [What runs the stages](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L43)
+## [What runs the stages](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L43)
 
 Two checks that pay for themselves in CoffeeScript: a misspelt stage is `undefined`, and a stage that ends in a loop returns the loop, not the context.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L43)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L43)
 ```text
    43: runStages = (ctx, deps, stages) ->
    44:   for stage, index in stages
@@ -184,13 +184,13 @@ Two checks that pay for themselves in CoffeeScript: a misspelt stage is `undefin
 ```
 
 
-## [Its place in the flow](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L350)
+## [Its place in the flow](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L350)
 
 The step goes on the end. A step with a title or note is stored as a note that also points at its match, so both are drawn.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L350)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L350)
 ```text
    350: insertFlowMatchLink = (ctx) ->
    351:   row = ctx.db.get 'SELECT COUNT(*) AS count FROM flow_matches WHERE flows_id = ? AND archived = 0', [ctx.flowId]
@@ -207,13 +207,13 @@ The step goes on the end. A step with a title or note is stored as a note that a
 ```
 
 
-## [The line other programs parse](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L366)
+## [The line other programs parse](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L366)
 
 Skills cut the flow id out of this line with `grep -oE 'flow [0-9a-f-]{36}'`. Its shape is a promise.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L366)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L366)
 ```text
    366: savedLine = (saved, input) ->
    367:   line = "Saved match #{saved.resultMatchId} → flow #{saved.flowId} (step #{saved.flowMatchId})"
@@ -223,13 +223,13 @@ Skills cut the flow id out of this line with `grep -oE 'flow [0-9a-f-]{36}'`. It
 ```
 
 
-## [Held to its promise](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/golden.test.coffee#L87)
+## [Held to its promise](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/golden.test.coffee#L87)
 
 The real `grep` is run on the real output, before anything is normalised.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/golden.test.coffee#L87)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/golden.test.coffee#L87)
 ```text
    87:       it 'the saved line gives up its flow id to the skills\' grep', ->
    88:         assert.match raw['add-first'].stdout, /^Saved match [0-9a-f]{32} → flow [0-9a-f-]{36} \(step [0-9a-f-]{36}\)\n$/

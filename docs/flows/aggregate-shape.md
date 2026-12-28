@@ -2,13 +2,13 @@
 
 > Auto-created flow for match
 
-## [Id first, then name](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L143)
+## [Id first, then name](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L143)
 
 A word that is a flow's id picks that flow. Otherwise it is looked for inside the names, and the flow touched last wins.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L143)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L143)
 ```text
    143: resolveFlowId = (db, search) ->
    144:   byId = db.get 'SELECT id FROM flows WHERE id = ? AND archived = 0', [search]
@@ -24,26 +24,26 @@ A word that is a flow's id picks that flow. Otherwise it is looked for inside th
 ```
 
 
-## [One object for a whole flow](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L158)
+## [One object for a whole flow](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L158)
 
 `{ flow, matches }`: the flows row, and each step with its code and its note. Show and Export both start from this.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L158)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L158)
 ```text
    158: loadAggregate = (db, flowId) ->
    159:   runStages({ db, flowId }, {}, [loadFlowRow, loadFlowMatchesOrdered, assembleAggregate]).aggregate
 ```
 
 
-## [One row per step](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L169)
+## [One row per step](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L169)
 
 The match and the note are each packed into one JSON column. The VS Code extension runs the same query, so the shape is shared.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L169)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L169)
 ```text
    169: loadFlowMatchesOrdered = (ctx) ->
    170:   rows = ctx.db.query """
@@ -87,13 +87,13 @@ The match and the note are each packed into one JSON column. The VS Code extensi
 ```
 
 
-## [name leads the keys](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L211)
+## [name leads the keys](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L211)
 
 Key order shows in `show --json`. `name` has always come first, and the recorded output holds it there.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L211)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L211)
 ```text
    211: assembleAggregate = (ctx) ->
    212:   aggregate = { flow: { name: '' }, matches: [] }
@@ -103,13 +103,13 @@ Key order shows in `show --json`. `name` has always come first, and the recorded
 ```
 
 
-## [Undefined keys vanish](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L219)
+## [Undefined keys vanish](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L219)
 
 A note has no `match` and a bare capture has no `step_content`. Leaving them undefined drops the keys from the JSON.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L219)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L219)
 ```text
    219: stepFromRow = (row) ->
    220:   flow_match_id: row.flow_match_id
@@ -124,13 +124,13 @@ A note has no `match` and a bare capture has no `step_content`. Leaving them und
 ```
 
 
-## [Paths, not properties](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L112)
+## [Paths, not properties](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L112)
 
 Stories read the aggregate through these paths, so a renamed field is a one-line change.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L112)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L112)
 ```text
    112: P =
    113:   flowId: '/flow/id'
@@ -146,13 +146,13 @@ Stories read the aggregate through these paths, so a renamed field is a one-line
 ```
 
 
-## [Append with a dash](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L89)
+## [Append with a dash](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L89)
 
 `/matches/-` means one past the end. Paths through `__proto__` are ignored, so stored data can never reach a prototype.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L89)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L89)
 ```text
    89: jpSet = (object, pointer, value) ->
    90:   throw new Error 'Invalid input object.' unless typeof object is 'object'
@@ -177,13 +177,13 @@ Stories read the aggregate through these paths, so a renamed field is a one-line
 ```
 
 
-## [show --json prints it](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L901)
+## [show --json prints it](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L901)
 
 As it is. `micro-workbench` reads `line_no` and `file_path` from this output.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L901)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L901)
 ```text
    901: showFlow = (input, deps) ->
    902:   throw new Error 'show: missing <flowId> argument' unless input.flow
@@ -195,13 +195,13 @@ As it is. `micro-workbench` reads `line_no` and `file_path` from this output.
 ```
 
 
-## [--raw reads through the paths](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L921)
+## [--raw reads through the paths](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L921)
 
 A step with a title is stored as a note, so it is listed by its title, not its file.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L921)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L921)
 ```text
    921: rawSummary = (aggregate) ->
    922:   lines = ["# #{jpGet aggregate, P.flowName}", "  id: #{jpGet aggregate, P.flowId}"]

@@ -2,13 +2,13 @@
 
 > Auto-created flow for match
 
-## [Which file](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L128)
+## [Which file](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L128)
 
 The same place the VS Code extension keeps it. A story opens the database only after checking its own arguments.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big_helpers.coffee#L128)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big_helpers.coffee#L128)
 ```text
    128: defaultDbPath = (env) ->
    129:   home = env.HOME ? env.USERPROFILE
@@ -21,13 +21,13 @@ The same place the VS Code extension keeps it. A story opens the database only a
 ```
 
 
-## [Opening is two PRAGMAs](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/sqlite.coffee#L125)
+## [Opening is two PRAGMAs](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/sqlite.coffee#L125)
 
 No connection is held: each statement is its own `sqlite3` process. Opening returns plain functions that close over the path, so the driver has no state.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/sqlite.coffee#L125)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/sqlite.coffee#L125)
 ```text
    125: openDatabase = (dbPath, logger = SILENT) ->
    126:   query = (sql, params = []) -> withRetry logger, -> queryOnce dbPath, sql, params, logger
@@ -53,13 +53,13 @@ No connection is held: each statement is its own `sqlite3` process. Opening retu
 ```
 
 
-## [sqlite3 takes no parameters](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/sqlite.coffee#L56)
+## [sqlite3 takes no parameters](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/sqlite.coffee#L56)
 
 So `?` is swapped for a quoted value here. One pass over the SQL: a `?` inside a value that has gone in is never taken for a placeholder.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/sqlite.coffee#L56)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/sqlite.coffee#L56)
 ```text
    56: bindParameters = (sql, params = []) ->
    57:   return sql unless params.length
@@ -74,13 +74,13 @@ So `?` is swapped for a quoted value here. One pass over the SQL: a `?` inside a
 ```
 
 
-## [One value as SQL](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/sqlite.coffee#L47)
+## [One value as SQL](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/sqlite.coffee#L47)
 
 Numbers bare, NULL for nothing, and text with each quote doubled. This is the one place user text meets SQL.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/sqlite.coffee#L47)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/sqlite.coffee#L47)
 ```text
    47: sqlLiteral = (value) ->
    48:   switch
@@ -91,13 +91,13 @@ Numbers bare, NULL for nothing, and text with each quote doubled. This is the on
 ```
 
 
-## [SQL goes in on stdin](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/sqlite.coffee#L70)
+## [SQL goes in on stdin](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/sqlite.coffee#L70)
 
 The old driver wrote each statement to a temp file and left its folder behind. Stdin needs no file and no shell.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/sqlite.coffee#L70)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/sqlite.coffee#L70)
 ```text
    70: runSqlite = (args, sql) ->
    71:   result = spawnSync 'sqlite3', args, { input: sql, encoding: 'utf8', maxBuffer: MAX_BUFFER_BYTES }
@@ -109,13 +109,13 @@ The old driver wrote each statement to a temp file and left its folder behind. S
 ```
 
 
-## [JSON rows come back](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/sqlite.coffee#L80)
+## [JSON rows come back](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/sqlite.coffee#L80)
 
 `sqlite3 -json` prints an array of rows. A statement that returns nothing prints nothing, which is `[]`.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/sqlite.coffee#L80)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/sqlite.coffee#L80)
 ```text
    80: queryOnce = (dbPath, sql, params, logger) ->
    81:   { stdout, stderr, code } = runSqlite ['-json', dbPath], bindParameters sql, params
@@ -131,13 +131,13 @@ The old driver wrote each statement to a temp file and left its folder behind. S
 ```
 
 
-## [Busy? Wait and try again](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/sqlite.coffee#L100)
+## [Busy? Wait and try again](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/sqlite.coffee#L100)
 
 The extension may be writing the same file. Three tries, 100, 200 then 400 ms apart; any other error goes straight up.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/sqlite.coffee#L100)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/sqlite.coffee#L100)
 ```text
    100: withRetry = (logger, operation) ->
    101:   failure = null
@@ -154,13 +154,13 @@ The extension may be writing the same file. Three tries, 100, 200 then 400 ms ap
 ```
 
 
-## [It reads the old build's rows](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/sqlite.test.coffee#L137)
+## [It reads the old build's rows](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/sqlite.test.coffee#L137)
 
 A database rebuilt from the recorded session, read back row for row.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/sqlite.test.coffee#L137)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/sqlite.test.coffee#L137)
 ```text
    137:   it 'reads a database the Deno build wrote', ->
    138:     withTempDir (dir) ->

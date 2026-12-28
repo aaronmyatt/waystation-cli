@@ -2,13 +2,13 @@
 
 > Auto-created flow for match
 
-## [deps, for a test](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/world.coffee#L36)
+## [deps, for a test](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/world.coffee#L36)
 
 The same shape as `liveDeps` at the edge: a scratch HOME, a fixed clock, the real driver. `overrides` swaps any of them.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/world.coffee#L36)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/world.coffee#L36)
 ```text
    36: makeDeps = (home, overrides = {}) ->
    37:   {
@@ -26,13 +26,13 @@ The same shape as `liveDeps` at the edge: a scratch HOME, a fixed clock, the rea
 ```
 
 
-## [A scratch world](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/world.coffee#L57)
+## [A scratch world](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/world.coffee#L57)
 
 A folder made for one test and removed after it. Its real path is used, because git reports real paths.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/world.coffee#L57)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/world.coffee#L57)
 ```text
    57: withWorld = (body) ->
    58:   # realpath: on macOS the temp folder is reached through a symlink.
@@ -55,13 +55,13 @@ A folder made for one test and removed after it. Its real path is used, because 
 ```
 
 
-## [Given a database](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/big.test.coffee#L34)
+## [Given a database](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/big.test.coffee#L34)
 
 Most scenarios start here: `way init` has been run, and the test may put rows in directly.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/big.test.coffee#L34)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/big.test.coffee#L34)
 ```text
    34: withDatabase = (body) ->
    35:   withWorld (world) ->
@@ -70,13 +70,13 @@ Most scenarios start here: `way init` has been run, and the test may put rows in
 ```
 
 
-## [Given a step](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/big.test.coffee#L56)
+## [Given a step](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/big.test.coffee#L56)
 
 Rows written as `way add` writes them, so a show or export test does not depend on the add story.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/big.test.coffee#L56)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/big.test.coffee#L56)
 ```text
    56: addCodeStep = (db, flowId, index, step) ->
    57:   matchId = "#{flowId}-match-#{index}"
@@ -110,13 +110,13 @@ Rows written as `way add` writes them, so a show or export test does not depend 
 ```
 
 
-## [A stand-in for programs](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/big.test.coffee#L96)
+## [A stand-in for programs](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/big.test.coffee#L96)
 
 Decides which of glow and bat "work", and keeps every call so a test can read what was piped in.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/big.test.coffee#L96)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/big.test.coffee#L96)
 ```text
    96: fakeRun = (working = []) ->
    97:   calls = []
@@ -127,13 +127,13 @@ Decides which of glow and bat "work", and keeps every call so a test can read wh
 ```
 
 
-## [git, from a table](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/big.test.coffee#L138)
+## [git, from a table](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/big.test.coffee#L138)
 
 Answers to git and gh, written down. No test asks GitHub anything.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/big.test.coffee#L138)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/big.test.coffee#L138)
 ```text
    138: scriptedGit = (answers) ->
    139:   calls = []
@@ -145,13 +145,13 @@ Answers to git and gh, written down. No test asks GitHub anything.
 ```
 
 
-## [The real program](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/world.coffee#L77)
+## [The real program](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/world.coffee#L77)
 
 Stories done at the edge are tested by running `bin/way` and reading what it prints and how it exits.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/world.coffee#L77)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/world.coffee#L77)
 ```text
    77: runWay = (args, options = {}) ->
    78:   result = spawnSync process.execPath, [WAY, args...],
@@ -164,13 +164,13 @@ Stories done at the edge are tested by running `bin/way` and reading what it pri
 ```
 
 
-## [Registered by name](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/features.coffee#L259)
+## [Registered by name](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/features.coffee#L259)
 
 A `@todo` scenario shows as a todo. A scenario with no test fails the run.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/support/features.coffee#L259)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/support/features.coffee#L259)
 ```text
    259: scenarios = (featureName, tests, options = {}) ->
    260:   movingIn = options.movingIn ? STORIES_STILL_MOVING_IN

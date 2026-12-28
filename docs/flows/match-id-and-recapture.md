@@ -2,13 +2,13 @@
 
 > Auto-created flow for match
 
-## [Git context first](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L261)
+## [Git context first](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L261)
 
 The commit is part of the id, so git is asked before the id is worked out.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L261)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L261)
 ```text
    261: enrichWithGitInfo = (ctx, deps) ->
    262:   info = getGitInfo path.dirname(ctx.match.file_path), ctx.match.file_path, deps
@@ -23,13 +23,13 @@ The commit is part of the id, so git is asked before the id is worked out.
 ```
 
 
-## [The id is the content](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L276)
+## [The id is the content](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L276)
 
 sha256 of `line|file_path|commit`, cut to 32 characters. The same line at the same commit is the same row on every machine, with no coordination.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L276)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L276)
 ```text
    276: generateContentBasedId = (ctx) ->
    277:   content = "#{ctx.match.line}|#{ctx.match.file_path}|#{ctx.match.git_commit_sha or 'unknown'}"
@@ -38,13 +38,13 @@ sha256 of `line|file_path|commit`, cut to 32 characters. The same line at the sa
 ```
 
 
-## [Meeting your own id](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L286)
+## [Meeting your own id](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L286)
 
 A second capture of the same line collides with itself. The row is kept and the fields that can fairly change are written again: context, line number, path.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L286)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L286)
 ```text
    286: insertMatchRow = (ctx) ->
    287:   match = ctx.match
@@ -68,13 +68,13 @@ A second capture of the same line collides with itself. The row is kept and the 
 ```
 
 
-## [The index behind it](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/schema.sql#L44)
+## [The index behind it](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/schema.sql#L44)
 
 The table also refuses two rows for one `(line, file_path, commit)`. The id and this index say the same thing twice.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/schema.sql#L44)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/schema.sql#L44)
 ```sql
    41: -- FIX: adding git_commit_sha here means that if the same line is added in a new commit, it will be considered a different match
    42: -- but if the same line is added in a different flow in the same commit, it will
@@ -86,13 +86,13 @@ The table also refuses two rows for one `(line, file_path, commit)`. The id and 
 ```
 
 
-## [A note is its own row](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L309)
+## [A note is its own row](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L309)
 
 Titles and notes live in `step_contents`, apart from the code they describe, so one match can carry different notes in different flows.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L309)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L309)
 ```text
    309: insertStepContentRow = (ctx) ->
    310:   return ctx unless ctx.stepTitle or ctx.stepDesc
@@ -105,13 +105,13 @@ Titles and notes live in `step_contents`, apart from the code they describe, so 
 ```
 
 
-## [No flow given, one is made](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L321)
+## [No flow given, one is made](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L321)
 
 The first waypoint starts a flow named after the moment it was made. `--flow` is not checked: an id no flow has is accepted. That is a `@todo` scenario.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L321)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L321)
 ```text
    321: ensureContainingFlow = (ctx, deps) ->
    322:   return ctx if ctx.flowId
@@ -126,13 +126,13 @@ The first waypoint starts a flow named after the moment it was made. `--flow` is
 ```
 
 
-## [Checked on real rows](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/golden.test.coffee#L92)
+## [Checked on real rows](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/golden.test.coffee#L92)
 
 The id is worked out again from each stored row. If the formula ever changed, every existing id would stop matching.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/golden.test.coffee#L92)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/golden.test.coffee#L92)
 ```text
    92:       it 'a match id is sha256 of line|file_path|commit, cut to 32 characters', ->
    93:         assert.ok write.rawRows.matches.length >= 6

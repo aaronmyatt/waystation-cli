@@ -2,13 +2,13 @@
 
 > Auto-created flow for match
 
-## [One question to git](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L180)
+## [One question to git](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L180)
 
 Returns what was printed, or undefined. A folder that is not a checkout is an everyday answer here, not an error.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L180)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L180)
 ```text
    180: probe = (deps, cwd, command, args) ->
    181:   result = deps.run command, args, { cwd, timeout: GIT_TIMEOUT_MS }
@@ -17,26 +17,26 @@ Returns what was printed, or undefined. A folder that is not a checkout is an ev
 ```
 
 
-## [Five seconds, then killed](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/cli.coffee#L99)
+## [Five seconds, then killed](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/cli.coffee#L99)
 
 gh can hang on a network call. No single probe may hold up `way add` for longer than the timeout.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/cli.coffee#L99)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/cli.coffee#L99)
 ```text
    99:     timeout: options.timeout
    100:     killSignal: 'SIGKILL'
 ```
 
 
-## [Is this a checkout?](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L189)
+## [Is this a checkout?](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L189)
 
 Two questions settle it. After that, a commit, a branch and a remote are each found on their own, so one missing answer does not lose the others.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L189)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L189)
 ```text
    189: getGitInfo = (dir, filePath, deps) ->
    190:   git = (args...) -> probe deps, dir, 'git', args
@@ -56,13 +56,13 @@ Two questions settle it. After that, a commit, a branch and a remote are each fo
 ```
 
 
-## [Three tries for a branch](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L206)
+## [Three tries for a branch](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L206)
 
 A detached HEAD answers `HEAD`, which is not a branch. Two more forms are tried before giving up.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L206)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L206)
 ```text
    206: findBranch = (git) ->
    207:   branch = git 'rev-parse', '--abbrev-ref', 'HEAD'
@@ -72,13 +72,13 @@ A detached HEAD answers `HEAD`, which is not a branch. Two more forms are tried 
 ```
 
 
-## [Five sources for the remote](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L217)
+## [Five sources for the remote](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L217)
 
 gh first, because it gives a clean https address whatever the remote is called. The rest are plain git, for when gh is missing or not signed in.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L217)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L217)
 ```text
    217: findRemoteUrl = (git, gh) ->
    218:   url = gh 'repo', 'view', '--json', 'url', '-q', '.url'
@@ -93,13 +93,13 @@ gh first, because it gives a clean https address whatever the remote is called. 
 ```
 
 
-## [owner/repo or nothing](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L230)
+## [owner/repo or nothing](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L230)
 
 Both https and ssh addresses. The short form is what GitHub links are built from.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L230)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L230)
 ```text
    230: parseGitHubRepo = (remoteUrl) ->
    231:   return undefined unless remoteUrl
@@ -108,13 +108,13 @@ Both https and ssh addresses. The short form is what GitHub links are built from
 ```
 
 
-## [Paths that climb out](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L239)
+## [Paths that climb out](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L239)
 
 git reports the real folder. A file named through a symbolic link then sits outside it, and its full path is kept instead.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L239)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L239)
 ```text
    239: relativeToRepo = (top, filePath) ->
    240:   return undefined unless top and filePath
@@ -123,13 +123,13 @@ git reports the real folder. A file named through a symbolic link then sits outs
 ```
 
 
-## [Outside any repository](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L170)
+## [Outside any repository](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L170)
 
 The commit and branch are the word `unknown`, not empty. That word is hashed into the match id.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L170)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L170)
 ```text
    170: NO_GIT_INFO =
    171:   repoRoot: undefined
@@ -140,13 +140,13 @@ The commit and branch are the word `unknown`, not empty. That word is hashed int
 ```
 
 
-## [The order, tested](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/big.test.coffee#L248)
+## [The order, tested](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/big.test.coffee#L248)
 
 A scripted stand-in for `deps.run` keeps every call, so the test can say which sources were asked and where the asking stopped.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/tests/big.test.coffee#L248)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/tests/big.test.coffee#L248)
 ```text
    248:   'The remote is found by trying five sources in order': ->
    249:     withServerFile ({ world, db }) ->

@@ -2,13 +2,13 @@
 
 > Auto-created flow for match
 
-## [The other output](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L443)
+## [The other output](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L443)
 
 The view is for programs that draw a flow. It is the contract between `way` and every renderer.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L443)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L443)
 ```text
    443: exportView = (aggregate, input, deps) ->
    444:   json = JSON.stringify toFlowView(aggregate), null, 2
@@ -18,13 +18,13 @@ The view is for programs that draw a flow. It is the contract between `way` and 
 ```
 
 
-## [A flow made flat](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L454)
+## [A flow made flat](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L454)
 
 Pure: plain data in, plain data out. Every field of the input may be missing, so a row from an older version fits.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L454)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L454)
 ```text
    454: toFlowView = (input) ->
    455:   flow = input.flow ? {}
@@ -46,13 +46,13 @@ Pure: plain data in, plain data out. Every field of the input may be missing, so
 ```
 
 
-## [Every key, always](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L475)
+## [Every key, always](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L475)
 
 A step has all thirteen keys, null when unknown. A template language with no "if present" can read it.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L475)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L475)
 ```text
    475: toStepView = (input, n) ->
    476:   match = input.match
@@ -84,13 +84,13 @@ A step has all thirteen keys, null when unknown. A template language with no "if
 ```
 
 
-## [Three stored shapes](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L535)
+## [Three stored shapes](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L535)
 
 Context lines as written now, before/match/after text from older versions, or just the captured line.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L535)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L535)
 ```text
    535: readContext = (match) ->
    536:   lineNo = Number(match.line_no) or 1
@@ -110,13 +110,13 @@ Context lines as written now, before/match/after text from older versions, or ju
 ```
 
 
-## [Telling a range apart](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L506)
+## [Telling a range apart](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L506)
 
 A range stores its whole slice as the match's line. That is the one sure sign.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L506)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L506)
 ```text
    506: rangeEnd = (match, context) ->
    507:   isRange = context.lines.length > 1 and match.line is context.lines.join '\n'
@@ -124,13 +124,13 @@ A range stores its whole slice as the match's line. That is the one sure sign.
 ```
 
 
-## [A link that pins the commit](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L513)
+## [A link that pins the commit](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L513)
 
 It still points at these lines after the branch moves on. Only made when the repository looks like `owner/name`.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L513)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L513)
 ```text
    513: stepUrl = (match, file, line, endLine) ->
    514:   revision = match.git_commit_sha or match.git_branch
@@ -141,13 +141,13 @@ It still points at these lines after the branch moves on. Only made when the rep
 ```
 
 
-## [Notes into blocks](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L558)
+## [Notes into blocks](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L558)
 
 Paragraphs, lists and fenced code. Renderers that cannot draw Markdown get the note already taken apart.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L558)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L558)
 ```text
    558: parseBlocks = (body) ->
    559:   blocks = []
@@ -174,13 +174,13 @@ Paragraphs, lists and fenced code. Renderers that cannot draw Markdown get the n
 ```
 
 
-## [Only safe links stay links](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L604)
+## [Only safe links stay links](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L604)
 
 A `javascript:` link becomes plain text. `_em_` is left out so names like `order_index` do not turn italic.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/src/big.coffee#L604)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/src/big.coffee#L604)
 ```text
    604: INLINE = /`([^`]+)`|\*\*([^*]+)\*\*|\*([^*\s][^*]*)\*|\[([^\]]+)\]\(([^)\s]+)\)/g
    605: 
@@ -190,13 +190,13 @@ A `javascript:` link becomes plain text. `_em_` is left out so names like `order
 ```
 
 
-## [Where a renderer picks it up](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/render/coffee/_flow.coffee#L93)
+## [Where a renderer picks it up](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/render/coffee/_flow.coffee#L93)
 
 The other side of the contract. It runs `way export <flow> --json` and refuses anything that is not the view.
 
 
 
-[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/coffee-big-file/scripts/render/coffee/_flow.coffee#L93)
+[View on GitHub](https://github.com/aaronmyatt/waystation-cli/blob/ef239c355b710a6129e4289ce2320e8fb294244b/scripts/render/coffee/_flow.coffee#L93)
 ```text
    93: loadFlow = (flowId, opts = {}) ->
    94:   if flowId is '-'
